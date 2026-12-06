@@ -24,8 +24,23 @@ export async function loadPrices(from, to) {
   return out.map(r => ({ t: new Date(r.start_utc), min: r.minutes || 30, c: Number(r.price_eur_mwh) / 10 }));
 }
 
+// Dynamic plans (base rates, standing charges, sources) live in plans.json.
+let plansCache = null;
+export async function loadPlans() {
+  if (!plansCache) {
+    plansCache = fetch(new URL("./plans.json", import.meta.url)).then(r => {
+      if (!r.ok) throw new Error("Couldn't load plans");
+      return r.json();
+    });
+  }
+  return plansCache;
+}
+// Plans with published base rates, in the shape the Today page uses.
 export async function loadSuppliers() {
-  try { return await q("ie_suppliers?select=*&order=name"); } catch { return []; }
+  try {
+    const data = await loadPlans();
+    return data.plans.filter(p => p.base_ex_vat).map(p => ({ ...p, slug: p.id, name: p.supplier, plan_name: p.plan, vat: data.vat, cap: data.cap_c_kwh }));
+  } catch { return []; }
 }
 
 // ---- time -------------------------------------------------------------
@@ -39,10 +54,17 @@ export const endOf = (p) => new Date(p.t.getTime() + p.min * 60000);
 export const slotIndex = (d) => { const [h, m] = hhmm(d).split(":").map(Number); return h * 2 + (m >= 30 ? 1 : 0); };
 
 // ---- money ------------------------------------------------------------
-// Price you pay per kWh in cent. Without a supplier: the market part only (ex VAT).
-export function pay(c, supplier) {
-  if (!supplier) return c;
-  return (c + Number(supplier.base_rate_c_kwh)) * (1 + Number(supplier.vat_rate));
+// Time band of a moment, Irish time: night 23:00-08:00, peak 17:00-19:00, day otherwise.
+export function band(t) {
+  const h = Number(hhmm(t).slice(0, 2));
+  return h >= 23 || h < 8 ? "night" : h >= 17 && h < 19 ? "peak" : "day";
+}
+// Dynamic part of the price: market price, never below 0, capped (CRU cap, 50c ex VAT).
+export const dynamicPart = (c, cap = 50) => Math.min(Math.max(c, 0), cap);
+// Price you pay per kWh in cent at time t. Without a plan: the market part only (ex VAT).
+export function pay(c, plan, t) {
+  if (!plan) return c;
+  return (dynamicPart(c, plan.cap) + plan.base_ex_vat[band(t)]) * (1 + plan.vat);
 }
 export const cents = (v) => `${v.toFixed(1)}c`;
 export const euro = (v) => (Math.abs(v) < 1 ? `${Math.round(v * 100)}c` : `€${v.toFixed(2)}`);

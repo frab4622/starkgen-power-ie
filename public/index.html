@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>StarkGen Power: electricity prices every half hour, and the cheapest time to switch on</title>
-  <meta name="description" content="Free half-hourly electricity prices and the cheapest times to run your washing machine, dishwasher or car charger. Ireland is live; more countries coming. No ads, no tracking.">
+  <title>Would a dynamic tariff save you money? Ireland, compared | StarkGen</title>
+  <meta name="description" content="Find out whether an Irish dynamic electricity tariff would save you money, and which supplier is cheapest for your home. Uses a year of real half-hourly prices. Free and neutral.">
   <link rel="canonical" href="https://starkgen.app/">
   <meta name="theme-color" content="#E2F0FB">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -21,11 +21,11 @@
     <div class="masthead-inner">
       <div class="brand">
         <a class="wordmark" href="./">StarkGen</a>
-        <p class="slogan">Electricity prices, every half hour.</p>
+        <p class="slogan">Is a dynamic tariff worth it? A straight answer.</p>
       </div>
       <nav class="nav" aria-label="Main">
-        <a href="ie/">Ireland</a>
-        <a href="ie/calculator.html">Calculator</a>
+        <a href="./" aria-current="page">Compare</a>
+        <a href="ie/">Today's prices</a>
         <a href="ie/news.html">Energy news</a>
       </nav>
     </div>
@@ -34,39 +34,46 @@
   <main id="main">
     <section class="ld-hero">
       <div class="pw-wrap">
-        <h1 class="ld-title">Switch on when power is cheap.</h1>
-        <p class="ld-lede">Electricity prices change every half hour. StarkGen shows you today's and tomorrow's prices and the cheapest time to run the washing machine, dishwasher or car charger. Free, no ads, no sign-up.</p>
-
-        <a class="ld-live" href="ie/" id="live">
-          <span class="ld-live-flag" aria-hidden="true">IE</span>
-          <span class="ld-live-body">
-            <span class="ld-live-label">Ireland, right now</span>
-            <span class="ld-live-price" id="live-price">Loading…</span>
-            <span class="ld-live-note" id="live-note">&nbsp;</span>
-          </span>
-          <span class="ld-live-go">See today's prices</span>
-        </a>
+        <h1 class="ld-title">Would a dynamic tariff save you money?</h1>
+        <p class="ld-lede">And which one. A neutral answer from a year of real Irish market prices, compared with what you pay now. Free, no ads, no sign-up, and no supplier pays us.</p>
       </div>
     </section>
 
-    <section class="pw-wrap ld-section" aria-labelledby="countries-h">
-      <h2 id="countries-h" class="ld-h2">Pick your country</h2>
-      <ul class="ld-countries">
-        <li class="is-live"><a href="ie/"><b>Ireland</b><span>Live: half-hourly prices, best times, dynamic tariff calculator</span></a></li>
-        <li><div><b>United Kingdom</b><span>Coming soon</span></div></li>
-        <li><div><b>Netherlands</b><span>Coming soon</span></div></li>
-        <li><div><b>Belgium</b><span>Coming soon</span></div></li>
-      </ul>
-      <p class="fine">Want your country next? Email <a href="mailto:hello@starkgen.app">hello@starkgen.app</a>.</p>
+    <section class="pw-wrap ld-section" aria-label="Dynamic tariff comparison">
+      <div id="compare"></div>
+    </section>
+
+    <section class="pw-wrap ld-section" aria-labelledby="live-h">
+      <h2 id="live-h" class="ld-h2">Already on a dynamic tariff?</h2>
+      <a class="ld-live" href="ie/" id="live">
+        <span class="ld-live-flag" aria-hidden="true">IE</span>
+        <span class="ld-live-body">
+          <span class="ld-live-label">Ireland, right now</span>
+          <span class="ld-live-price" id="live-price">Loading…</span>
+          <span class="ld-live-note" id="live-note">&nbsp;</span>
+        </span>
+        <span class="ld-live-go">See today's prices</span>
+      </a>
     </section>
 
     <section class="pw-wrap ld-section" aria-labelledby="how-h">
       <h2 id="how-h" class="ld-h2">How it works</h2>
       <ol class="ld-steps">
-        <li><b>Check the day's prices</b>Wholesale electricity is auctioned a day ahead, one price per half hour. We collect the official results as soon as they're published.</li>
-        <li><b>Find the cheap hours</b>We highlight the cheapest stretch of the day and work out the best start time for common appliances.</li>
-        <li><b>Shift what you can</b>On a dynamic or time-of-use tariff, moving laundry, dishes or car charging to cheap hours lowers your bill. Our calculator shows whether a dynamic tariff would pay off for you.</li>
+        <li><b>Real prices, every half hour</b>Wholesale electricity in Ireland is auctioned a day ahead, one price per half hour. We collect the official results every hour and keep a full year.</li>
+        <li><b>Every plan, the same way</b>We add each supplier's published base rate, standing charge and VAT to those prices, so the plans are compared like for like.</li>
+        <li><b>Your home, your answer</b>Your usage, your car or heat pump and how much you can shift decide which plan wins, or whether to stay where you are.</li>
       </ol>
+    </section>
+
+    <section class="pw-wrap ld-section" aria-labelledby="countries-h">
+      <h2 id="countries-h" class="ld-h2">Other countries</h2>
+      <ul class="ld-countries">
+        <li class="is-live"><a href="ie/"><b>Ireland</b><span>Live: tariff comparison, half-hourly prices, best times</span></a></li>
+        <li><div><b>United Kingdom</b><span>Coming soon</span></div></li>
+        <li><div><b>Netherlands</b><span>Coming soon</span></div></li>
+        <li><div><b>Belgium</b><span>Coming soon</span></div></li>
+      </ul>
+      <p class="fine">Want your country next? Email <a href="mailto:hello@starkgen.app">hello@starkgen.app</a>.</p>
     </section>
   </main>
 
@@ -78,5 +85,6 @@
     </div>
   </footer>
   <script type="module" src="landing.js"></script>
+  <script type="module">import { mountCompare } from "./ie/compare.js"; mountCompare(document.getElementById("compare"));</script>
 </body>
 </html>

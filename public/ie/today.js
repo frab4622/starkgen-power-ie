@@ -56,7 +56,7 @@ function days() {
   };
 }
 
-const price = (p) => pay(p.c, state.supplier);
+const price = (p) => pay(p.c, state.supplier, p.t);
 
 function render() {
   const d = days();

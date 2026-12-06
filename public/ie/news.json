@@ -4,55 +4,63 @@
     "title": "Government launches a new energy action plan",
     "summary": "The plan focuses on smart meters, making it easier to switch supplier, and moving more of Ireland's electricity onto renewables. Smart meters are what make half-hourly tariffs possible.",
     "source": "The Irish Times",
-    "url": "https://www.irishtimes.com/ireland/2026/11/24/smart-meters-switching-suppliers-and-shift-to-renewables-new-energy-action-plan-launched/"
+    "url": "https://www.irishtimes.com/ireland/2026/11/24/smart-meters-switching-suppliers-and-shift-to-renewables-new-energy-action-plan-launched/",
+    "topic": "meter"
   },
   {
     "date": "2026-11-23",
     "title": "Wholesale electricity prices doubled in a year",
     "summary": "CSO figures show wholesale power cost about twice as much in October 2026 as a year earlier. The wholesale price is the part of a dynamic tariff that changes every half hour.",
     "source": "The Irish Times",
-    "url": "https://www.irishtimes.com/business/2026/11/23/wholesale-electricity-prices-doubled-year-on-year-in-october/"
+    "url": "https://www.irishtimes.com/business/2026/11/23/wholesale-electricity-prices-doubled-year-on-year-in-october/",
+    "topic": "prices"
   },
   {
     "date": "2026-11-16",
     "title": "Contract signed to upgrade three major grid stations",
     "summary": "ESB Networks has hired Hitachi Energy to increase how much power can flow through Oldstreet, Dunstown and Knockkyle on the 400 kV network, as part of the 2026 to 2030 grid investment programme.",
     "source": "Hitachi Energy",
-    "url": "https://www.hitachienergy.com/news-and-events/press-releases/2026/11/hitachi-energy-to-help-esb-networks-strengthen-grid-stability-as-renewable-generation-grows-in-ireland"
+    "url": "https://www.hitachienergy.com/news-and-events/press-releases/2026/11/hitachi-energy-to-help-esb-networks-strengthen-grid-stability-as-renewable-generation-grows-in-ireland",
+    "topic": "grid"
   },
   {
     "date": "2026-10-12",
     "title": "Most suppliers raised prices this autumn",
     "summary": "SSE Airtricity (+8.9%), Bord Gáis Energy (+8.8%), Pinergy (+7.6%) and Energia (+4.73%) raised electricity prices between September and October. Electric Ireland froze its prices for the rest of 2026.",
     "source": "Selectra",
-    "url": "https://selectra.ie/energy/guides/prices/energy-price-changes"
+    "url": "https://selectra.ie/energy/guides/prices/energy-price-changes",
+    "topic": "prices"
   },
   {
     "date": "2026-10-06",
     "title": "€600 grant now available for home batteries",
     "summary": "SEAI now pays a flat €600 towards a home battery of 5 kWh or more, separate from the solar panel grant. The home must have been built and occupied before 2025.",
     "source": "PureVolt grant guide",
-    "url": "https://www.purevolt.ie/domestic-solar/grants.php"
+    "url": "https://www.purevolt.ie/domestic-solar/grants.php",
+    "topic": "battery"
   },
   {
     "date": "2026-07-30",
     "title": "Network charges up, PSO levy down from October",
     "summary": "The regulator approved higher grid charges, adding about €3.44 a month to a typical household bill from 1 October 2026. At the same time the PSO levy on bills falls by 66%.",
     "source": "The Irish Times",
-    "url": "https://www.irishtimes.com/business/2026/07/30/household-electricity-bills-to-rise-from-october-following-increased-network-charges/"
+    "url": "https://www.irishtimes.com/business/2026/07/30/household-electricity-bills-to-rise-from-october-following-increased-network-charges/",
+    "topic": "bill"
   },
   {
     "date": "2026-06-01",
     "title": "Dynamic electricity tariffs arrive in Ireland",
     "summary": "The largest suppliers must now offer a tariff whose unit price changes every half hour with the wholesale market. Prices are capped, so customers are protected from extreme spikes.",
     "source": "CRU",
-    "url": "https://www.cru.ie/consumer-information/billing/dynamic-price-tariffs-for-electricity/"
+    "url": "https://www.cru.ie/consumer-information/billing/dynamic-price-tariffs-for-electricity/",
+    "topic": "tariff"
   },
   {
     "date": "2026-05-06",
     "title": "Ireland has the EU's highest household electricity prices",
     "summary": "Eurostat figures for the second half of 2025 put Irish household prices top of the EU, with a typical home paying around €480 a year more than the EU average.",
     "source": "RTÉ News",
-    "url": "https://www.rte.ie/news/business/2026/0506/1571946-ireland-electricity-prices/"
+    "url": "https://www.rte.ie/news/business/2026/0506/1571946-ireland-electricity-prices/",
+    "topic": "prices"
   }
 ]
