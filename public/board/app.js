@@ -1,4 +1,4 @@
-import { CONFIG } from "./config.js";
+import { CONFIG } from "../config.js";
 
 const api = CONFIG.DEMO
   ? (await import("./api-demo.js")).demoApi()

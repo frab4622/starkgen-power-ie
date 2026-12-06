@@ -3,56 +3,80 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>StarkGen — today's story, your AI take</title>
-  <meta name="description" content="One news story a day. Make an AI video about it, vote on the best, argue in the comments.">
+  <title>StarkGen Power: electricity prices every half hour, and the cheapest time to switch on</title>
+  <meta name="description" content="Free half-hourly electricity prices and the cheapest times to run your washing machine, dishwasher or car charger. Ireland is live; more countries coming. No ads, no tracking.">
+  <link rel="canonical" href="https://starkgen.app/">
   <meta name="theme-color" content="#E2F0FB">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="ie/power.css">
+  <link rel="stylesheet" href="landing.css">
 </head>
 <body>
-  <a class="skip" href="#view">Skip to content</a>
-
+  <a class="skip" href="#main">Skip to content</a>
   <header class="masthead">
     <div class="masthead-inner">
       <div class="brand">
-        <a class="wordmark" href="#/" aria-label="StarkGen, today's board">StarkGen</a>
-        <p class="slogan">Let's comment on the news together.</p>
+        <a class="wordmark" href="./">StarkGen</a>
+        <p class="slogan">Electricity prices, every half hour.</p>
       </div>
       <nav class="nav" aria-label="Main">
-        <a href="#/">Today</a>
-        <a href="#/archive">Past stories</a>
-        <a href="#/leaderboard">Leaderboard</a>
-        <a href="#/tips">Prompt tips</a>
-        <a href="#/about">About</a>
-        <a href="#/admin" class="nav-admin" hidden>Desk</a>
-        <span id="account"></span>
+        <a href="ie/">Ireland</a>
+        <a href="ie/calculator.html">Calculator</a>
+        <a href="board/">News board</a>
       </nav>
     </div>
   </header>
 
-  <div class="ad-slot ad-leader" data-ad="leaderboard" hidden><span>Advertisement</span></div>
+  <main id="main">
+    <section class="ld-hero">
+      <div class="pw-wrap">
+        <h1 class="ld-title">Switch on when power is cheap.</h1>
+        <p class="ld-lede">Electricity prices change every half hour. StarkGen shows you today's and tomorrow's prices and the cheapest time to run the washing machine, dishwasher or car charger. Free, no ads, no sign-up.</p>
 
-  <main id="view" tabindex="-1"></main>
+        <a class="ld-live" href="ie/" id="live">
+          <span class="ld-live-flag" aria-hidden="true">IE</span>
+          <span class="ld-live-body">
+            <span class="ld-live-label">Ireland, right now</span>
+            <span class="ld-live-price" id="live-price">Loading…</span>
+            <span class="ld-live-note" id="live-note">&nbsp;</span>
+          </span>
+          <span class="ld-live-go">See today's prices</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="pw-wrap ld-section" aria-labelledby="countries-h">
+      <h2 id="countries-h" class="ld-h2">Pick your country</h2>
+      <ul class="ld-countries">
+        <li class="is-live"><a href="ie/"><b>Ireland</b><span>Live: half-hourly prices, best times, dynamic tariff calculator</span></a></li>
+        <li><div><b>United Kingdom</b><span>Coming soon</span></div></li>
+        <li><div><b>Netherlands</b><span>Coming soon</span></div></li>
+        <li><div><b>Belgium</b><span>Coming soon</span></div></li>
+      </ul>
+      <p class="fine">Want your country next? Email <a href="mailto:hello@starkgen.app">hello@starkgen.app</a>.</p>
+    </section>
+
+    <section class="pw-wrap ld-section" aria-labelledby="how-h">
+      <h2 id="how-h" class="ld-h2">How it works</h2>
+      <ol class="ld-steps">
+        <li><b>Check the day's prices</b>Wholesale electricity is auctioned a day ahead, one price per half hour. We collect the official results as soon as they're published.</li>
+        <li><b>Find the cheap hours</b>We highlight the cheapest stretch of the day and work out the best start time for common appliances.</li>
+        <li><b>Shift what you can</b>On a dynamic or time-of-use tariff, moving laundry, dishes or car charging to cheap hours lowers your bill. Our calculator shows whether a dynamic tariff would pay off for you.</li>
+      </ol>
+    </section>
+  </main>
 
   <footer class="footer">
     <div class="footer-inner">
       <p class="footer-name">StarkGen</p>
-      <p>A free, non-commercial community board. Everything posted here is AI-generated. Most posts come from the community; the StarkGen team also posts to get conversations going.</p>
-      <nav aria-label="Legal">
-        <a href="terms.html">Terms</a>
-        <a href="terms.html#rules">Content rules</a>
-        <a href="terms.html#privacy">Privacy</a>
-        <a href="terms.html#report">Report illegal content</a>
-      </nav>
+      <p>A free, not-for-profit project. Prices come from official day-ahead market results. Estimates only, not financial advice.</p>
+      <nav aria-label="More"><a href="ie/about.html">About and terms</a><a href="ie/about.html#privacy">Privacy</a><a href="board/">News board</a></nav>
     </div>
   </footer>
-
-  <div id="modal-root"></div>
-  <div id="toast" role="status" aria-live="polite"></div>
-
-  <script type="module" src="app.js"></script>
+  <script type="module" src="landing.js"></script>
 </body>
 </html>
