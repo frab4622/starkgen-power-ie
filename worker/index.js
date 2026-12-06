@@ -27,16 +27,19 @@ export default {
     ctx.waitUntil(run(env, 3, { extraFrom: 3 + slot * 3, extraCount: 3 }));
   },
 
-  // Manual run: https://<your-worker>.workers.dev/run?key=RUN_KEY&days=30
+  // Manual run: https://starkgen.app/run?key=RUN_KEY&days=10  (older: add &from=10, &from=20)
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === "/run") {
       if (!env.RUN_KEY || url.searchParams.get("key") !== env.RUN_KEY) {
         return new Response("Wrong or missing key", { status: 403 });
       }
-      const days = Math.min(Math.max(Number(url.searchParams.get("days")) || 3, 1), 40);
+      // Free plan: max 50 outside requests per run, so at most 10 days per manual run.
+      // Use &from=10, &from=20 … to load older days.
+      const days = Math.min(Math.max(Number(url.searchParams.get("days")) || 3, 1), 10);
+      const from = Math.min(Math.max(Number(url.searchParams.get("from")) || 0, 0), 60);
       try {
-        return Response.json(await run(env, days));
+        return Response.json(from ? await run(env, 0, { extraFrom: from, extraCount: days }) : await run(env, days));
       } catch (err) {
         return Response.json({ ok: false, error: String(err.message || err) }, { status: 500 });
       }
