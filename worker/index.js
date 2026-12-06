@@ -20,8 +20,11 @@ const HEADERS = {
 };
 
 export default {
+  // Every hour: newest 3 days, plus 3 older days in rotation, so the last
+  // ~5 weeks fill in by themselves within half a day (and stay filled).
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(run(env, 3));
+    const slot = new Date(event.scheduledTime || Date.now()).getUTCHours() % 11; // 0..10
+    ctx.waitUntil(run(env, 3, { extraFrom: 3 + slot * 3, extraCount: 3 }));
   },
 
   // Manual run: https://<your-worker>.workers.dev/run?key=RUN_KEY&days=30
@@ -38,18 +41,26 @@ export default {
         return Response.json({ ok: false, error: String(err.message || err) }, { status: 500 });
       }
     }
-    if (url.pathname === "/run/status") return new Response("StarkGen Power price fetcher is running.");
+    if (url.pathname === "/run/status") {
+      const ok = (v) => (v ? "set" : "MISSING");
+      return new Response(
+        `StarkGen Power price fetcher is running.\nSUPABASE_URL: ${ok(env.SUPABASE_URL)}\nSUPABASE_SECRET_KEY: ${ok(env.SUPABASE_SECRET_KEY)}\nRUN_KEY: ${ok(env.RUN_KEY)}\n`,
+        { headers: { "content-type": "text/plain; charset=utf-8" } });
+    }
     return new Response("Page not found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
   },
 };
 
 // Fetch the latest `days` day-ahead result files and upsert their ROI prices.
-async function run(env, days) {
+async function run(env, days, { extraFrom = 0, extraCount = 0 } = {}) {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) {
+    throw new Error("Missing SUPABASE_URL or SUPABASE_SECRET_KEY in the Worker's Variables and Secrets");
+  }
   const params = new URLSearchParams({
     DPuG_ID: "EA-001",
     sort_by: "PublishTime",
     order_by: "DESC",
-    page_size: String(Math.min(days * 6, 300)),
+    page_size: String(Math.min(Math.max(days, extraFrom + extraCount) * 6, 300)),
   });
   // Find a host that answers
   let listing = null, base = null;
@@ -66,9 +77,9 @@ async function run(env, days) {
     }
   }
   if (!listing) throw new Error(`SEMO not reachable. ${tried.join(" | ")}`);
-  const files = (listing.items || [])
-    .filter((i) => i.ResourceName && i.ResourceName.startsWith(DA_PREFIX))
-    .slice(0, days);
+  const all = (listing.items || []).filter((i) => i.ResourceName && i.ResourceName.startsWith(DA_PREFIX));
+  const files = all.slice(0, days);
+  if (extraCount) files.push(...all.slice(Math.max(extraFrom, days), extraFrom + extraCount));
   if (!files.length) throw new Error("No day-ahead result files found");
 
   const rows = new Map(); // start_utc -> row (newest file wins)
