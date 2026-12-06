@@ -59,7 +59,9 @@ export default {
         const t = await res.text();
         out.http = res.status; out.len = t.length;
         out.urls = [...new Set((t.match(/(https?:)?\/\/[^"' )<>]+|\/[a-zA-Z0-9_\-\/\.]*(api|json|report|market)[^"' )<>]*/gi) || []))].slice(0, 120);
-        out.head = t.slice(0, 1500);
+        const ctx = []; const re = /api\\?\/v1|dynamic|marketResult|MarketResult|\.js\?/g; let m;
+        while ((m = re.exec(t)) && ctx.length < 40) ctx.push(t.slice(Math.max(0, m.index - 200), m.index + 250));
+        out.ctx = ctx;
       } catch (e) { out.err = String(e); }
       return Response.json(out);
     }
