@@ -50,6 +50,29 @@ export default {
         `StarkGen Power price fetcher is running.\nSUPABASE_URL: ${ok(env.SUPABASE_URL)}\nSUPABASE_SECRET_KEY: ${ok(env.SUPABASE_SECRET_KEY)}\nRUN_KEY: ${ok(env.RUN_KEY)}\n`,
         { headers: { "content-type": "text/plain; charset=utf-8" } });
     }
+    if (url.pathname === "/run/probe") {
+      const out = {};
+      const variants = {
+        p2: "DPuG_ID=EA-001&sort_by=PublishTime&order_by=DESC&page_size=5&page=2",
+        name: "DPuG_ID=EA-001&sort_by=PublishTime&order_by=DESC&page_size=5&ResourceName=MarketResult_SEM-DA_PWR-MRC-D%2B1",
+        rname: "DPuG_ID=EA-001&sort_by=PublishTime&order_by=DESC&page_size=5&ReportName=Day-Ahead%20Market%20Results",
+        date: "DPuG_ID=EA-001&sort_by=PublishTime&order_by=DESC&page_size=5&Date=2026-01-15",
+        big: "DPuG_ID=EA-001&sort_by=PublishTime&order_by=DESC&page_size=1000",
+      };
+      for (const [k, qs] of Object.entries(variants)) {
+        try {
+          const res = await fetch(`${HOSTS[0]}/api/v1/documents/static-reports?${qs}`, { headers: HEADERS });
+          const t = await res.text();
+          let j = null; try { j = JSON.parse(t); } catch {}
+          const items = (j && j.items) || [];
+          out[k] = { http: res.status, keys: j ? Object.keys(j) : t.slice(0, 150), pagination: j && j.pagination,
+            n: items.length, itemKeys: items[0] && Object.keys(items[0]), first: items[0], names: items.slice(0, 5).map(i => i.ResourceName),
+            daCount: items.filter(i => (i.ResourceName || "").startsWith(DA_PREFIX)).length,
+            lastDA: items.filter(i => (i.ResourceName || "").startsWith(DA_PREFIX)).slice(-1).map(i => i.ResourceName)[0] };
+        } catch (e) { out[k] = String(e); }
+      }
+      return Response.json(out);
+    }
     if (url.pathname === "/run/check") {
       return Response.json(await check(env));
     }
