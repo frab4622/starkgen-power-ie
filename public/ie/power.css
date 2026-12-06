@@ -85,3 +85,11 @@
   .pw-chart { padding: 6px 2px 0; box-shadow: 3px 3px 0 var(--ink); }
   .pw-chart .ax { font-size: 17px; }
 }
+
+/* news */
+.nw-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.nw-item { border-top: 6px solid var(--ink); padding: 16px 0 26px; }
+.nw-item time { font: italic 500 16px/1.3 var(--serif); color: var(--ink-soft); }
+.nw-item h2 { margin: 6px 0 8px; font-weight: 800; font-variation-settings: "wdth" 76; font-size: clamp(26px, 3.4vw, 34px); line-height: 1.02; text-wrap: balance; }
+.nw-item p { margin: 0 0 10px; font: 400 18px/1.55 var(--serif); max-width: 66ch; }
+.nw-item a { font-weight: 650; }
