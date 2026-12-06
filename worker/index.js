@@ -125,7 +125,13 @@ async function check(env) {
     const { host, items, total } = await listPage(1);
     out.semo = { host, filesAvailable: total, newest: items.slice(0, 3).map((i) => i.ResourceName) };
     if (items[0]) {
-      const prices = await readFile(host, items[0]);
+      let prices;
+      try { prices = await readFile(host, items[0]); }
+      catch (e) {
+        const raw = await (await fetch(`${host}/api/v1/documents/${items[0]._id}`, { headers: HEADERS })).text();
+        out.semo.parseError = String(e.message || e); out.semo.sample = raw.slice(0, 400);
+        return out;
+      }
       out.semo.newestFile = { periods: prices.length, from: prices[0] && prices[0].start_utc, to: prices.at(-1) && prices.at(-1).start_utc };
     }
   } catch (e) { out.semo = { error: String(e.message || e) }; }
@@ -149,10 +155,15 @@ async function check(env) {
 // SEMO result document (JSON): a list of blocks, each a list of rows, e.g.
 //   [["Market","ROI-DA"], ["Index prices",30,"EUR"], ["2026-12-05T23:00:00Z", ...], [215.9, ...], ...]
 function parseDayAheadJson(doc, zone) {
-  const blocks = Array.isArray(doc) ? doc : [];
+  // Find every list whose first row is ["Market", zone], however deeply nested.
+  const blocks = [];
+  const walk = (node, depth) => {
+    if (depth > 6 || node === null || typeof node !== "object") return;
+    if (Array.isArray(node) && Array.isArray(node[0]) && node[0][0] === "Market" && node[0][1] === zone) { blocks.push(node); return; }
+    for (const v of Array.isArray(node) ? node : Object.values(node)) walk(v, depth + 1);
+  };
+  walk(doc, 0);
   for (const block of blocks) {
-    if (!Array.isArray(block) || !Array.isArray(block[0])) continue;
-    if (block[0][0] !== "Market" || block[0][1] !== zone) continue;
     for (let r = 1; r < block.length; r++) {
       const row = block[r];
       if (row && row[0] === "Index prices" && row[row.length - 1] === "EUR") {
