@@ -52,23 +52,15 @@ export default {
     }
     if (url.pathname === "/run/probe") {
       const out = {};
-      const variants = {
-        ec: "@https://api.energy-charts.info/v2/price?bzn=IE(SEM)&start=2026-12-06&end=2026-12-07",
-        dateFilter: "DPuG_ID=EA-001&ResourceName=MarketResult_SEM-DA_PWR-MRC-D%2B1&Date=%3E=2026-03-01%3C=2026-03-04&page_size=10&sort_by=PublishTime&order_by=ASC",
-      };
-      for (const [k, qs] of Object.entries(variants)) {
-        try {
-          const res = await fetch(qs.startsWith("@") ? qs.slice(1) : `${HOSTS[0]}/api/v1/documents/static-reports?${qs}`, { headers: HEADERS });
-          const t = await res.text();
-          let j = null; try { j = JSON.parse(t); } catch {}
-          if (k === "ec") { out[k] = { http: res.status, raw: t.slice(0, 600), keys: j && Object.keys(j), n: j && (j.unix_seconds || j.data || []).length, lic: j && (j.license || j.license_info), last: j && j.unix_seconds && new Date(j.unix_seconds.slice(-1)[0]*1000).toISOString(), first: j && j.unix_seconds && new Date(j.unix_seconds[0]*1000).toISOString(), step: j && j.unix_seconds && (j.unix_seconds[1]-j.unix_seconds[0]) }; continue; }
-          const items = (j && j.items) || [];
-          out[k] = { http: res.status, pagination: j ? j.pagination && j.pagination.totalItems : t.slice(0, 150),
-            n: items.length, names: items.slice(0, 5).map(i => [i.ResourceName, i.Date, i.PublishTime]),
-            daCount: items.filter(i => (i.ResourceName || "").startsWith(DA_PREFIX)).length,
-            lastDA: items.filter(i => (i.ResourceName || "").startsWith(DA_PREFIX)).slice(-1).map(i => i.ResourceName)[0] };
-        } catch (e) { out[k] = String(e); }
-      }
+      const target = url.searchParams.get("u") || "https://www.semopx.com/market-data/";
+      if (!/^https:\/\/(www\.)?(semopx|sem-o)\.com\/|^https:\/\/reports\.(semopx|sem-o)\.com\//.test(target)) return new Response("no", { status: 400 });
+      try {
+        const res = await fetch(target, { headers: HEADERS });
+        const t = await res.text();
+        out.http = res.status; out.len = t.length;
+        out.urls = [...new Set((t.match(/(https?:)?\/\/[^"' )<>]+|\/[a-zA-Z0-9_\-\/\.]*(api|json|report|market)[^"' )<>]*/gi) || []))].slice(0, 120);
+        out.head = t.slice(0, 1500);
+      } catch (e) { out.err = String(e); }
       return Response.json(out);
     }
     if (url.pathname === "/run/check") {
