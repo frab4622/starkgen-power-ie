@@ -50,6 +50,9 @@ export default {
         `StarkGen Power price fetcher is running.\nSUPABASE_URL: ${ok(env.SUPABASE_URL)}\nSUPABASE_SECRET_KEY: ${ok(env.SUPABASE_SECRET_KEY)}\nRUN_KEY: ${ok(env.RUN_KEY)}\n`,
         { headers: { "content-type": "text/plain; charset=utf-8" } });
     }
+    if (url.pathname === "/run/check") {
+      return Response.json(await check(env));
+    }
     return new Response("Page not found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
   },
 };
@@ -104,6 +107,46 @@ async function run(env, days, { extraFrom = 0, extraCount = 0 } = {}) {
   const payload = [...rows.values()];
   if (payload.length) await upsert(env, payload);
   return { ok: true, saved: payload.length, files: report };
+}
+
+// Read-only self-test: can we reach SEMO, read one file, and use the Supabase key?
+// Shows no secrets and saves nothing.
+async function check(env) {
+  const out = {};
+  const params = new URLSearchParams({ DPuG_ID: "EA-001", sort_by: "PublishTime", order_by: "DESC", page_size: "12" });
+  for (const host of HOSTS) {
+    try {
+      const res = await fetch(`${host}/api/v1/documents/static-reports?${params}`, { headers: HEADERS });
+      const text = await res.text();
+      const r = { http: res.status };
+      if (res.ok) {
+        const j = JSON.parse(text);
+        const names = (j.items || []).map((i) => i.ResourceName);
+        r.items = names.length;
+        r.sample = names.slice(0, 4);
+        r.base = j.resourceBaseUri;
+        const da = names.find((n) => n && n.startsWith(DA_PREFIX));
+        r.dayAheadFile = da || null;
+        if (da) {
+          const f = await fetch(`${(j.resourceBaseUri || `${host}/documents`).replace(/\/$/, "")}/${da}`, { headers: HEADERS });
+          const body = await f.text();
+          r.fileHttp = f.status;
+          try { r.periods = parseDayAhead(body, ZONE).length; } catch (e) { r.parseError = String(e.message || e); r.fileStart = body.slice(0, 300); }
+        }
+      } else r.body = text.slice(0, 200);
+      out[host] = r;
+      if (r.periods) break;
+    } catch (e) { out[host] = { error: String(e.message || e) }; }
+  }
+  try {
+    const key = env.SUPABASE_SECRET_KEY || "";
+    const headers = { apikey: key };
+    if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`;
+    out.keyType = key.startsWith("sb_secret_") ? "secret (good)" : key.startsWith("sb_publishable_") ? "publishable (WRONG, cannot write)" : key.startsWith("eyJ") ? "legacy JWT" : key ? "unknown format" : "missing";
+    const res = await fetch(`${env.SUPABASE_URL}/rest/v1/ie_prices?select=start_utc&limit=1`, { headers });
+    out.supabase = { http: res.status, body: res.ok ? "ok" : (await res.text()).slice(0, 200) };
+  } catch (e) { out.supabase = { error: String(e.message || e) }; }
+  return out;
 }
 
 // Parse a SEMOpx EA-001 day-ahead results file.
