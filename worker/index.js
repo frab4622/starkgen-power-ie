@@ -53,17 +53,15 @@ export default {
     if (url.pathname === "/run/probe") {
       const out = {};
       const variants = {
-        byDate: "DPuG_ID=EA-001&sort_by=Date&order_by=DESC&page_size=4&ResourceName=MarketResult_SEM-DA_PWR-MRC-D%2B1",
-        px: "@https://reports.semopx.com/api/v1/documents/static-reports?DPuG_ID=EA-001&sort_by=PublishTime&order_by=DESC&page_size=4&ResourceName=MarketResult_SEM-DA_PWR-MRC-D%2B1",
-        dyn: "@https://reports.sem-o.com/api/v1/documents/dynamic-reports?DPuG_ID=EA-001&sort_by=PublishTime&order_by=DESC&page_size=4",
-        pxdyn: "@https://reports.semopx.com/api/v1/documents/dynamic-reports?DPuG_ID=EA-001&sort_by=PublishTime&order_by=DESC&page_size=4",
-        oldest: "DPuG_ID=EA-001&sort_by=PublishTime&order_by=ASC&page_size=2&ResourceName=MarketResult_SEM-DA_PWR-MRC-D%2B1",
+        ec: "@https://api.energy-charts.info/v2/price?bzn=IE(SEM)&start=2026-12-06&end=2026-12-07",
+        dateFilter: "DPuG_ID=EA-001&ResourceName=MarketResult_SEM-DA_PWR-MRC-D%2B1&Date=%3E=2026-03-01%3C=2026-03-04&page_size=10&sort_by=PublishTime&order_by=ASC",
       };
       for (const [k, qs] of Object.entries(variants)) {
         try {
           const res = await fetch(qs.startsWith("@") ? qs.slice(1) : `${HOSTS[0]}/api/v1/documents/static-reports?${qs}`, { headers: HEADERS });
           const t = await res.text();
           let j = null; try { j = JSON.parse(t); } catch {}
+          if (k === "ec") { out[k] = { http: res.status, raw: t.slice(0, 600), keys: j && Object.keys(j), n: j && (j.unix_seconds || j.data || []).length, lic: j && (j.license || j.license_info), last: j && j.unix_seconds && new Date(j.unix_seconds.slice(-1)[0]*1000).toISOString(), first: j && j.unix_seconds && new Date(j.unix_seconds[0]*1000).toISOString(), step: j && j.unix_seconds && (j.unix_seconds[1]-j.unix_seconds[0]) }; continue; }
           const items = (j && j.items) || [];
           out[k] = { http: res.status, pagination: j ? j.pagination && j.pagination.totalItems : t.slice(0, 150),
             n: items.length, names: items.slice(0, 5).map(i => [i.ResourceName, i.Date, i.PublishTime]),
