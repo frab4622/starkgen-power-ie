@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /run
+
+Sitemap: https://starkgen.app/sitemap.xml
