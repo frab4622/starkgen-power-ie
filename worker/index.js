@@ -59,9 +59,9 @@ export default {
         const t = await res.text();
         out.http = res.status; out.len = t.length;
         out.urls = [...new Set((t.match(/(https?:)?\/\/[^"' )<>]+|\/[a-zA-Z0-9_\-\/\.]*(api|json|report|market)[^"' )<>]*/gi) || []))].slice(0, 120);
-        const ctx = []; const re = /api\\?\/v1|dynamic|marketResult|MarketResult|\.js\?/g; let m;
+        const ctx = []; const re = new RegExp(url.searchParams.get("re") || "dynamicReportAPIBaseURL", "g"); let m;
         while ((m = re.exec(t)) && ctx.length < 40) ctx.push(t.slice(Math.max(0, m.index - 200), m.index + 250));
-        out.ctx = ctx.slice(0,2); out.opts = [...t.matchAll(/<option value="([^"]+)"[^>]*>([^<]*)/g)].map(m => m[1] + ' | ' + m[2].trim()); out.forms = [...t.matchAll(/name='form' type='hidden' value='([^']+)'/g)].map(m=>m[1]);
+        out.ctx = ctx; out.js = [...t.matchAll(/src="([^"]+\.js[^"]*)"/g)].map(m=>m[1]); out.opts = [...t.matchAll(/<option value="([^"]+)"[^>]*>([^<]*)/g)].map(m => m[1] + ' | ' + m[2].trim()); out.forms = [...t.matchAll(/name='form' type='hidden' value='([^']+)'/g)].map(m=>m[1]);
       } catch (e) { out.err = String(e); }
       return Response.json(out);
     }
