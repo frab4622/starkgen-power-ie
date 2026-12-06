@@ -53,20 +53,20 @@ export default {
     if (url.pathname === "/run/probe") {
       const out = {};
       const variants = {
-        p2: "DPuG_ID=EA-001&sort_by=PublishTime&order_by=DESC&page_size=5&page=2",
-        name: "DPuG_ID=EA-001&sort_by=PublishTime&order_by=DESC&page_size=5&ResourceName=MarketResult_SEM-DA_PWR-MRC-D%2B1",
-        rname: "DPuG_ID=EA-001&sort_by=PublishTime&order_by=DESC&page_size=5&ReportName=Day-Ahead%20Market%20Results",
-        date: "DPuG_ID=EA-001&sort_by=PublishTime&order_by=DESC&page_size=5&Date=2026-01-15",
-        big: "DPuG_ID=EA-001&sort_by=PublishTime&order_by=DESC&page_size=1000",
+        byDate: "DPuG_ID=EA-001&sort_by=Date&order_by=DESC&page_size=4&ResourceName=MarketResult_SEM-DA_PWR-MRC-D%2B1",
+        px: "@https://reports.semopx.com/api/v1/documents/static-reports?DPuG_ID=EA-001&sort_by=PublishTime&order_by=DESC&page_size=4&ResourceName=MarketResult_SEM-DA_PWR-MRC-D%2B1",
+        dyn: "@https://reports.sem-o.com/api/v1/documents/dynamic-reports?DPuG_ID=EA-001&sort_by=PublishTime&order_by=DESC&page_size=4",
+        pxdyn: "@https://reports.semopx.com/api/v1/documents/dynamic-reports?DPuG_ID=EA-001&sort_by=PublishTime&order_by=DESC&page_size=4",
+        oldest: "DPuG_ID=EA-001&sort_by=PublishTime&order_by=ASC&page_size=2&ResourceName=MarketResult_SEM-DA_PWR-MRC-D%2B1",
       };
       for (const [k, qs] of Object.entries(variants)) {
         try {
-          const res = await fetch(`${HOSTS[0]}/api/v1/documents/static-reports?${qs}`, { headers: HEADERS });
+          const res = await fetch(qs.startsWith("@") ? qs.slice(1) : `${HOSTS[0]}/api/v1/documents/static-reports?${qs}`, { headers: HEADERS });
           const t = await res.text();
           let j = null; try { j = JSON.parse(t); } catch {}
           const items = (j && j.items) || [];
-          out[k] = { http: res.status, keys: j ? Object.keys(j) : t.slice(0, 150), pagination: j && j.pagination,
-            n: items.length, itemKeys: items[0] && Object.keys(items[0]), first: items[0], names: items.slice(0, 5).map(i => i.ResourceName),
+          out[k] = { http: res.status, pagination: j ? j.pagination && j.pagination.totalItems : t.slice(0, 150),
+            n: items.length, names: items.slice(0, 5).map(i => [i.ResourceName, i.Date, i.PublishTime]),
             daCount: items.filter(i => (i.ResourceName || "").startsWith(DA_PREFIX)).length,
             lastDA: items.filter(i => (i.ResourceName || "").startsWith(DA_PREFIX)).slice(-1).map(i => i.ResourceName)[0] };
         } catch (e) { out[k] = String(e); }
