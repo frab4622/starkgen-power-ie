@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Would a dynamic electricity tariff save me money? Ireland calculator | StarkGen Power</title>
+  <meta name="description" content="Compare your current electricity unit rate with an Irish dynamic tariff, using real half-hourly market prices from the last few weeks.">
+  <link rel="canonical" href="https://starkgen.app/ie/calculator.html">
+  <meta name="theme-color" content="#E2F0FB">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="power.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <a class="wordmark" href="./">StarkGen</a>
+        <p class="slogan">Power prices for Ireland, every half hour.</p>
+      </div>
+      <nav class="nav" aria-label="Main">
+        <a href="./">Today</a>
+        <a href="calculator.html" aria-current="page">Calculator</a>
+        <a href="about.html">About</a>
+        <a href="../">News board</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <h1 class="page-title">Would a dynamic tariff save you money?</h1>
+    <p class="lede">Enter what you pay now. We run your year through real half-hourly prices from the last few weeks and compare.</p>
+
+    <div class="calc">
+      <form class="calc-form" id="calc" novalidate>
+        <label for="kwh">How much electricity you use a year</label>
+        <p class="hint">On your bill or app. A typical Irish home uses about 4,200 kWh.</p>
+        <input id="kwh" type="number" inputmode="numeric" min="500" max="30000" step="100" value="4200">
+
+        <label for="std">Your current unit rate, cent per kWh incl. VAT</label>
+        <p class="hint">On your bill, next to "unit rate" or "day rate".</p>
+        <input id="std" type="number" inputmode="decimal" min="5" max="80" step="0.01" placeholder="e.g. 36.5">
+
+        <label for="sup">Dynamic plan to compare</label>
+        <select id="sup"><option value="">Enter the base rate myself</option></select>
+
+        <label for="base">Dynamic plan's base unit rate, cent per kWh ex VAT</label>
+        <p class="hint">The fixed part the supplier adds on top of the market price.</p>
+        <input id="base" type="number" inputmode="decimal" min="0" max="60" step="0.01" placeholder="e.g. 14">
+
+        <label for="flex">How much of your use you can move to cheap hours: <b id="flex-val">20%</b></label>
+        <p class="hint">Laundry, dishwasher, car charging, immersion. Most homes manage 10 to 30%.</p>
+        <input id="flex" type="range" min="0" max="60" step="5" value="20">
+
+        <label for="extra">Extra standing charge on the dynamic plan, € a year</label>
+        <p class="hint">If its standing charge is higher than yours. Leave 0 if it's the same.</p>
+        <input id="extra" type="number" inputmode="decimal" min="0" max="500" step="1" value="0">
+      </form>
+
+      <section class="calc-result" aria-live="polite" id="result">
+        <p class="fine">Loading recent prices…</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="footer-name">StarkGen</p>
+      <p>A free, not-for-profit project. Estimates only, not financial advice. Check your supplier's current rates before switching.</p>
+      <nav aria-label="Legal"><a href="about.html#terms">Terms</a><a href="about.html#privacy">Privacy</a><a href="about.html">About</a></nav>
+    </div>
+  </footer>
+  <script type="module" src="calc.js"></script>
+</body>
+</html>

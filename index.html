@@ -1,16 +1,89 @@
 <!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<link
-			rel="icon"
-			href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 66 30'><path fill='%23000000' d='M52.688 13.028c-.22 0-.437.008-.654.015a.3.3 0 0 0-.102.024.37.37 0 0 0-.236.255l-.93 3.249c-.401 1.397-.252 2.687.422 3.634.618.876 1.646 1.39 2.894 1.45l5.045.306a.45.45 0 0 1 .435.41.5.5 0 0 1-.025.223.64.64 0 0 1-.547.426l-5.242.306c-2.848.132-5.912 2.456-6.987 5.29l-.378 1a.28.28 0 0 0 .248.382h18.054a.48.48 0 0 0 .464-.35c.32-1.153.482-2.344.48-3.54 0-7.22-5.79-13.072-12.933-13.072M44.807 29.578l.334-1.175c.402-1.397.253-2.687-.42-3.634-.62-.876-1.647-1.39-2.896-1.45l-23.665-.306a.47.47 0 0 1-.374-.199.5.5 0 0 1-.052-.434.64.64 0 0 1 .552-.426l23.886-.306c2.836-.131 5.9-2.456 6.975-5.29l1.362-3.6a.9.9 0 0 0 .04-.477C48.997 5.259 42.789 0 35.367 0c-6.842 0-12.647 4.462-14.73 10.665a6.92 6.92 0 0 0-4.911-1.374c-3.28.33-5.92 3.002-6.246 6.318a7.2 7.2 0 0 0 .18 2.472C4.3 18.241 0 22.679 0 28.133q0 .74.106 1.453a.46.46 0 0 0 .457.402h43.704a.57.57 0 0 0 .54-.418'/></svg>"
-		/>
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Workflows Starter Template</title>
-	</head>
-	<body>
-		<div id="root"></div>
-		<script type="module" src="/src/main.tsx"></script>
-	</body>
+<html lang="en-IE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Electricity prices today in Ireland, every half hour | StarkGen Power</title>
+  <meta name="description" content="Today's and tomorrow's half-hourly electricity prices in Ireland, the cheapest time to run your washing machine or charge your car, and what you'd pay on each dynamic tariff.">
+  <link rel="canonical" href="https://starkgen.app/ie/">
+  <meta name="theme-color" content="#E2F0FB">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="power.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <a class="wordmark" href="./">StarkGen</a>
+        <p class="slogan">Power prices for Ireland, every half hour.</p>
+      </div>
+      <nav class="nav" aria-label="Main">
+        <a href="./" aria-current="page">Today</a>
+        <a href="calculator.html">Calculator</a>
+        <a href="about.html">About</a>
+        <a href="../">News board</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="pw-hero">
+      <div class="pw-wrap">
+        <p class="pw-kicker" id="hero-kicker">Loading today's prices…</p>
+        <h1 class="pw-verdict" id="hero-verdict">&nbsp;</h1>
+        <p class="pw-now" id="hero-now"></p>
+      </div>
+    </section>
+
+    <div class="pw-wrap pw-grid">
+      <section class="pw-chart-card" aria-labelledby="chart-h">
+        <div class="pw-chart-head">
+          <h2 id="chart-h">Half-hourly prices</h2>
+          <div class="sort" role="group" aria-label="Day">
+            <button data-day="today" aria-pressed="true">Today</button>
+            <button data-day="tomorrow" aria-pressed="false">Tomorrow</button>
+          </div>
+        </div>
+        <label class="pw-plan">
+          <span>Show prices for</span>
+          <select id="plan"><option value="">Market price only (ex VAT)</option></select>
+        </label>
+        <p class="pw-readout" id="readout" aria-live="polite">Tap a bar to see its price.</p>
+        <div id="chart" class="pw-chart"></div>
+        <p class="pw-legend"><span class="sw cheap"></span> Cheapest third <span class="sw normal"></span> Middle <span class="sw pricey"></span> Priciest third <span class="sw now"></span> Now</p>
+        <details class="pw-table">
+          <summary>See every price as a table</summary>
+          <div id="table"></div>
+        </details>
+      </section>
+
+      <aside class="pw-side">
+        <section class="pw-card" aria-labelledby="best-h">
+          <h2 id="best-h">Best time to switch on</h2>
+          <p class="fine" id="best-note">Typical appliance use. The saving is compared with starting right now.</p>
+          <ul class="pw-appliances" id="appliances"></ul>
+        </section>
+        <section class="pw-card pw-card-quiet">
+          <h2>How this works</h2>
+          <p>On a dynamic tariff, part of your unit price follows Ireland's wholesale electricity market and changes every half hour. Tomorrow's prices are usually published around 2pm.</p>
+          <p><a href="about.html">Where the numbers come from</a></p>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="footer-name">StarkGen</p>
+      <p>A free, not-for-profit project. Prices are day-ahead market results from SEMOpx; your bill also includes your supplier's charges. Estimates only, not financial advice.</p>
+      <nav aria-label="Legal"><a href="about.html#terms">Terms</a><a href="about.html#privacy">Privacy</a><a href="about.html">About</a></nav>
+    </div>
+  </footer>
+  <script type="module" src="today.js"></script>
+</body>
 </html>
