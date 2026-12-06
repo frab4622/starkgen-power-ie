@@ -1,0 +1,139 @@
+// StarkGen: this Worker serves the website (files in /public, handled by
+// Cloudflare before this code runs) AND fetches Irish day-ahead electricity
+// prices from SEMOpx every hour, saving them in Supabase.
+//
+// Settings (Worker > Settings > Variables and Secrets):
+//   SUPABASE_URL         e.g. https://osokltdozdvgcidsjpjq.supabase.co   (Text)
+//   SUPABASE_SECRET_KEY  your Supabase SECRET key (sb_secret_...)       (Secret)
+//   RUN_KEY              any long random word, for the manual run link  (Secret)
+// Hourly schedule is set in wrangler.jsonc (triggers.crons).
+
+// SEMO publishes the same reports on two hosts; we try them in order.
+const HOSTS = ["https://reports.sem-o.com", "https://reports.semopx.com"];
+const DA_PREFIX = "MarketResult_SEM-DA_PWR-MRC-D+1";
+const ZONE = "ROI-DA";
+const HEADERS = {
+  Accept: "*/*",
+  Origin: "https://www.sem-o.com",
+  Referer: "https://www.sem-o.com/market-data/static-reports/",
+  "User-Agent": "Mozilla/5.0 (compatible; StarkGenPower/1.0; +https://starkgen.app/ie/)",
+};
+
+export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(run(env, 3));
+  },
+
+  // Manual run: https://<your-worker>.workers.dev/run?key=RUN_KEY&days=30
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/run") {
+      if (!env.RUN_KEY || url.searchParams.get("key") !== env.RUN_KEY) {
+        return new Response("Wrong or missing key", { status: 403 });
+      }
+      const days = Math.min(Math.max(Number(url.searchParams.get("days")) || 3, 1), 40);
+      try {
+        return Response.json(await run(env, days));
+      } catch (err) {
+        return Response.json({ ok: false, error: String(err.message || err) }, { status: 500 });
+      }
+    }
+    if (url.pathname === "/run/status") return new Response("StarkGen Power price fetcher is running.");
+    return new Response("Page not found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+  },
+};
+
+// Fetch the latest `days` day-ahead result files and upsert their ROI prices.
+async function run(env, days) {
+  const params = new URLSearchParams({
+    DPuG_ID: "EA-001",
+    sort_by: "PublishTime",
+    order_by: "DESC",
+    page_size: String(Math.min(days * 6, 300)),
+  });
+  // Find a host that answers
+  let listing = null, base = null;
+  const tried = [];
+  for (const host of HOSTS) {
+    try {
+      const res = await fetch(`${host}/api/v1/documents/static-reports?${params}`, { headers: HEADERS });
+      if (!res.ok) { tried.push(`${host}: HTTP ${res.status} ${(await res.text()).slice(0, 120)}`); continue; }
+      listing = await res.json();
+      base = (listing.resourceBaseUri || `${host}/documents`).replace(/\/$/, "");
+      break;
+    } catch (err) {
+      tried.push(`${host}: ${err.message || err}`);
+    }
+  }
+  if (!listing) throw new Error(`SEMO not reachable. ${tried.join(" | ")}`);
+  const files = (listing.items || [])
+    .filter((i) => i.ResourceName && i.ResourceName.startsWith(DA_PREFIX))
+    .slice(0, days);
+  if (!files.length) throw new Error("No day-ahead result files found");
+
+  const rows = new Map(); // start_utc -> row (newest file wins)
+  const report = [];
+  for (const f of files.reverse()) { // oldest first, so newer files overwrite
+    const res = await fetch(`${base}/${f.ResourceName}`, { headers: HEADERS });
+    if (!res.ok) { report.push({ file: f.ResourceName, error: `HTTP ${res.status}` }); continue; }
+    try {
+      const prices = parseDayAhead(await res.text(), ZONE);
+      for (const p of prices) {
+        rows.set(p.start_utc, { ...p, source_file: f.ResourceName, fetched_at: new Date().toISOString() });
+      }
+      report.push({ file: f.ResourceName, periods: prices.length });
+    } catch (err) {
+      report.push({ file: f.ResourceName, error: String(err.message || err) });
+    }
+  }
+
+  const payload = [...rows.values()];
+  if (payload.length) await upsert(env, payload);
+  return { ok: true, saved: payload.length, files: report };
+}
+
+// Parse a SEMOpx EA-001 day-ahead results file.
+// Semicolon separated, decimal commas. Relevant block:
+//   Market;ROI-DA
+//   Index prices;30;EUR
+//   2026-11-30T23:00:00Z;2026-11-30T23:30:00Z;...
+//   180,00;175,00;...
+function parseDayAhead(text, zone) {
+  const lines = text.split(/\r?\n/);
+  const cells = (line) => line.trim().replace(/;$/, "").split(";").map((c) => c.trim());
+  const num = (s) => Number(String(s).replace(",", "."));
+  let market = null;
+  for (let i = 0; i < lines.length; i++) {
+    const c = cells(lines[i]);
+    if (!c[0]) continue;
+    if (c[0] === "Market" && c.length > 1) market = c[1];
+    else if (c[0] === "Index prices" && c[c.length - 1] === "EUR" && market === zone) {
+      const minutes = parseInt(c[1], 10) || 30;
+      const times = cells(lines[i + 1] || "");
+      const prices = cells(lines[i + 2] || "").map(num);
+      if (times.length !== prices.length) throw new Error(`${times.length} times but ${prices.length} prices`);
+      return times.map((t, k) => {
+        const d = new Date(t);
+        if (isNaN(d) || !isFinite(prices[k])) throw new Error(`Bad value at ${t}`);
+        return { start_utc: d.toISOString(), minutes, price_eur_mwh: Math.round(prices[k] * 100) / 100 };
+      });
+    }
+  }
+  throw new Error(`No EUR index prices for ${zone}`);
+}
+
+async function upsert(env, rows) {
+  const key = env.SUPABASE_SECRET_KEY;
+  const headers = {
+    apikey: key,
+    "Content-Type": "application/json",
+    Prefer: "resolution=merge-duplicates,return=minimal",
+  };
+  if (key.startsWith("eyJ")) headers.Authorization = `Bearer ${key}`; // legacy service_role key
+  const res = await fetch(`${env.SUPABASE_URL}/rest/v1/ie_prices?on_conflict=start_utc`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(rows),
+  });
+  if (!res.ok) throw new Error(`Supabase HTTP ${res.status}: ${await res.text()}`);
+}

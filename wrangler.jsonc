@@ -1,10 +1,15 @@
-// StarkGen website: plain static files in ./public, no build step.
+// StarkGen: one Worker that serves the website from ./public
+// and fetches electricity prices every hour (worker/index.js).
 {
-  "name": "starkgen-power-ie",
+  "name": "starkgen-power-e",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./public",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none"
-  }
+  },
+  "triggers": { "crons": ["5 * * * *"] },
+  // keep SUPABASE_URL / secrets set in the Cloudflare dashboard
+  "keep_vars": true
 }
