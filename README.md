@@ -1,39 +1,11 @@
-# Cloudflare Workflows Starter Template
+# StarkGen website
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cloudflare/templates/tree/main/workflows-starter-template)
+Everything visitors see is in `public/`:
 
-<!-- dash-content-start -->
+- `public/` — the news board (index.html, app.js, styles.css, terms.html…)
+- `public/ie/` — StarkGen Power, Irish electricity prices
+- `public/config.js` — Supabase keys and site switches
 
-A real-time, interactive demonstration of [Cloudflare Workflows](https://developers.cloudflare.com/workflows) with live updates via WebSockets and Durable Objects. This template showcases durable multi-step workflows with time-based delays, event-driven pauses, and real-time status visualization.
+To change something: edit the file on GitHub and commit. Cloudflare redeploys automatically.
 
-<!-- dash-content-end -->
-
-![Cloudflare Workflows Starter Template](assets/template-screenshot.png)
-
-## Getting Started
-
-### Installation
-
-```bash
-npm install
-```
-
-### Development
-
-```bash
-npm run dev
-```
-
-Visit `http://localhost:5173` to see the interactive demo.
-
-### Deployment
-
-```bash
-npm run deploy
-```
-
-## Learn More
-
-- [Cloudflare Workflows Documentation](https://developers.cloudflare.com/workflows)
-- [Durable Objects Documentation](https://developers.cloudflare.com/durable-objects)
-- [Workers Documentation](https://developers.cloudflare.com/workers)
+The hourly price fetcher is a separate Cloudflare Worker (`starkgen-power-e`), not part of this repo.
