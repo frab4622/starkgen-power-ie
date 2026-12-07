@@ -6,11 +6,10 @@
   <title>Would a dynamic tariff save you money? Ireland, compared | StarkGen</title>
   <meta name="description" content="Find out whether an Irish dynamic electricity tariff would save you money, and which supplier is cheapest for your home. Uses a year of real half-hourly prices. Free and neutral.">
   <link rel="canonical" href="https://starkgen.app/">
-  <meta name="theme-color" content="#E2F0FB">
+  <meta name="theme-color" content="#FFFFFF">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="ie/power.css">
   <link rel="stylesheet" href="landing.css">
@@ -33,47 +32,63 @@
 
   <main id="main">
     <section class="ld-hero">
-      <div class="pw-wrap">
-        <h1 class="ld-title">Would a dynamic tariff save you money?</h1>
-        <p class="ld-lede">And which one. A neutral answer from a year of real Irish market prices, compared with what you pay now. Free, no ads, no sign-up, and no supplier pays us.</p>
+      <div class="wrap ld-grid">
+        <div class="ld-copy">
+          <h1 class="ld-title">Would a dynamic tariff save you money?</h1>
+          <p class="ld-sub">And which one. A neutral answer from a year of real Irish market prices, compared with what you pay now.</p>
+          <div class="ld-ctas">
+            <a class="btn btn-primary" href="#compare">Compare my plan <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn" href="ie/">See today's prices</a>
+          </div>
+        </div>
+
+        <div class="ld-bento">
+          <figure class="ph ph-1"><img src="img/hero-1.jpg" alt="" onerror="this.remove()"><span class="ph-fill mint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></svg></span></figure>
+          <figure class="ph ph-2"><img src="img/hero-2.jpg" alt="" onerror="this.remove()"><span class="ph-fill peach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14M6 17v2M18 17v2M4 13l2-6h12l2 6v4H4zM7.5 13.5h.01M16.5 13.5h.01"/></svg></span></figure>
+          <figure class="ph ph-3"><img src="img/hero-3.jpg" alt="" onerror="this.remove()"><span class="ph-fill sky"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span></figure>
+          <a class="ld-preview" href="ie/" id="live">
+            <span class="ld-preview-top"><span class="ld-preview-label">Ireland, right now</span><span class="ld-dot" aria-hidden="true"></span></span>
+            <span class="ld-live-price" id="live-price">Loading…</span>
+            <span class="ld-bars" id="live-bars" aria-hidden="true"></span>
+            <span class="ld-live-note" id="live-note">&nbsp;</span>
+          </a>
+        </div>
       </div>
     </section>
 
-    <section class="pw-wrap ld-section" aria-label="Dynamic tariff comparison">
+    <section class="wrap ld-section" id="compare-section" aria-labelledby="cmp-title">
+      <div class="ld-head">
+        <h2 id="cmp-title" class="ld-h2">Your home, your answer</h2>
+        <p>Tell us how you use electricity and what you pay now. We run it through every half hour of the past year on each dynamic plan.</p>
+      </div>
       <div id="compare"></div>
     </section>
 
-    <section class="pw-wrap ld-section" aria-labelledby="live-h">
-      <h2 id="live-h" class="ld-h2">Already on a dynamic tariff?</h2>
-      <a class="ld-live" href="ie/" id="live">
-        <span class="ld-live-flag" aria-hidden="true">IE</span>
-        <span class="ld-live-body">
-          <span class="ld-live-label">Ireland, right now</span>
-          <span class="ld-live-price" id="live-price">Loading…</span>
-          <span class="ld-live-note" id="live-note">&nbsp;</span>
-        </span>
-        <span class="ld-live-go">See today's prices</span>
-      </a>
+    <section class="ld-band" aria-labelledby="how-h">
+      <div class="wrap ld-split">
+        <div>
+          <h2 id="how-h" class="ld-h2">How it works</h2>
+          <p>No supplier pays us and there are no ads. The numbers come from the official market results and each supplier's published prices.</p>
+        </div>
+        <ul class="ld-rows">
+          <li><span class="badge sky"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><div><h3>Real prices, every half hour</h3><p>Ireland's wholesale electricity is auctioned a day ahead, one price per half hour. We collect the official results every hour and keep a full year.</p></div></li>
+          <li><span class="badge mint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 7h14M7 7l-3 7a3.5 3.5 0 0 0 6 0zM17 7l-3 7a3.5 3.5 0 0 0 6 0zM8 21h8"/></svg></span><div><h3>Every plan, the same way</h3><p>We add each supplier's base rate, standing charge and VAT to those prices, so plans are compared like for like.</p></div></li>
+          <li><span class="badge peach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><div><h3>Your home decides</h3><p>Your usage, your car or heat pump and how much you can shift decide which plan wins, or whether to stay where you are.</p></div></li>
+        </ul>
+      </div>
     </section>
 
-    <section class="pw-wrap ld-section" aria-labelledby="how-h">
-      <h2 id="how-h" class="ld-h2">How it works</h2>
-      <ol class="ld-steps">
-        <li><b>Real prices, every half hour</b>Wholesale electricity in Ireland is auctioned a day ahead, one price per half hour. We collect the official results every hour and keep a full year.</li>
-        <li><b>Every plan, the same way</b>We add each supplier's published base rate, standing charge and VAT to those prices, so the plans are compared like for like.</li>
-        <li><b>Your home, your answer</b>Your usage, your car or heat pump and how much you can shift decide which plan wins, or whether to stay where you are.</li>
-      </ol>
-    </section>
-
-    <section class="pw-wrap ld-section" aria-labelledby="countries-h">
-      <h2 id="countries-h" class="ld-h2">Other countries</h2>
+    <section class="wrap ld-section ld-split" aria-labelledby="countries-h">
+      <div>
+        <h2 id="countries-h" class="ld-h2">Countries</h2>
+        <p>Ireland is live. Want your country next? Email <a href="mailto:hello@starkgen.app">hello@starkgen.app</a>.</p>
+      </div>
       <ul class="ld-countries">
-        <li class="is-live"><a href="ie/"><b>Ireland</b><span>Live: tariff comparison, half-hourly prices, best times</span></a></li>
-        <li><div><b>United Kingdom</b><span>Coming soon</span></div></li>
-        <li><div><b>Netherlands</b><span>Coming soon</span></div></li>
-        <li><div><b>Belgium</b><span>Coming soon</span></div></li>
+        <li class="is-live"><a href="ie/"><b>Ireland</b><span>Live</span></a></li>
+        <li><b>United Kingdom</b><span>Coming soon</span></li>
+        <li><b>Spain</b><span>Coming soon</span></li>
+        <li><b>Netherlands</b><span>Later</span></li>
       </ul>
-      <p class="fine">Want your country next? Email <a href="mailto:hello@starkgen.app">hello@starkgen.app</a>.</p>
     </section>
   </main>
 
