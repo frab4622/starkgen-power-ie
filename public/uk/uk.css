@@ -1,0 +1,16 @@
+/* StarkGen UK additions */
+.uk-flag { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--bg-subtle); border: var(--border-hairline); font-size: 12px; font-weight: var(--fw-medium); color: var(--ink-secondary); letter-spacing: 0; }
+.uk-region { margin: 0 0 20px; }
+.uk-region-hero { margin-bottom: 22px; }
+.uk-area { margin: 0; font-size: 14.5px; color: var(--ink-secondary); max-width: none; }
+.uk-area b { font-weight: var(--fw-medium); }
+.uk-pc { display: grid; gap: 6px; max-width: 520px; padding: 18px; background: #FFFFFF; border: var(--border-hairline); border-radius: var(--radius-card); }
+.uk-pc label { font-weight: var(--fw-medium); font-size: 14.5px; color: var(--ink-primary); }
+.uk-pc-row { display: flex; gap: 8px; }
+.uk-pc-row input { flex: 1; min-width: 0; text-transform: uppercase; }
+.uk-pc .hint { margin: 0; font-size: 13px; color: var(--ink-tertiary); }
+.uk-pc-err { margin: 0; font-size: 14px; color: var(--bad); }
+.uk-pc-err:empty { display: none; }
+.uk-stat { display: grid; gap: 6px; margin: 12px 0 0; }
+.uk-dash { display: inline-block; width: 18px; border-top: 1.5px dashed var(--ink-primary); vertical-align: middle; margin-right: -10px; }
+@media (max-width: 480px) { .uk-pc-row { flex-direction: column; } }

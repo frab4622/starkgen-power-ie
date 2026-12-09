@@ -1,0 +1,31 @@
+{
+  "checked": "2026-12-09",
+  "vat": 0,
+  "vat_note": "No VAT on household electricity from 1 October 2026 to 31 March 2027.",
+  "history_from": "2026-04-01",
+  "cap": { "now": { "from": "2026-10-01", "unit": 26.32, "standing": 54.83 }, "next": { "from": "2027-01-01", "unit": 32.69, "standing": 54.77 },
+           "label": "GB average for Direct Debit, no VAT", "source": "https://ofgem.gov.uk/your-energy-supply/your-energy-bill/energy-price-cap-unit-rates-and-standing-charges" },
+  "typical_kwh": 2700,
+  "regions": { "A": "Eastern England", "B": "East Midlands", "C": "London", "D": "Merseyside and North Wales", "E": "West Midlands", "F": "North East England", "G": "North West England", "H": "Southern England", "J": "South East England", "K": "South Wales", "L": "South West England", "M": "Yorkshire", "N": "South Scotland", "P": "North Scotland" },
+  "octopus": [
+    { "id": "agile-octopus", "match": "Agile Octopus", "kind": "agile", "name": "Agile Octopus", "about": "A new price every half hour, set the day before from the wholesale market. Usually cheapest overnight and on windy or sunny afternoons, most expensive from 4pm to 7pm. Capped at 100p per kWh." },
+    { "id": "flexible-octopus", "match": "Flexible Octopus", "kind": "history", "name": "Flexible Octopus", "about": "Octopus's standard variable tariff: one price all day, which changes when the Ofgem price cap changes. Octopus prices it a little under the cap." },
+    { "id": "octopus-12m-fixed", "match": "Octopus 12M Fixed", "kind": "flat", "name": "Octopus 12M Fixed", "about": "One price all day, fixed for 12 months." },
+    { "id": "octopus-go", "match": "Octopus Go", "kind": "profile", "name": "Octopus Go", "needs": "ev", "about": "A cheap rate for the whole home from 00:30 to 05:30 every night, and a standard rate the rest of the day. For electric car owners." },
+    { "id": "intelligent-octopus-go", "match": "Intelligent Octopus Go", "kind": "iog", "window": ["23:30", "05:30"], "name": "Intelligent Octopus Go", "needs": "ev", "about": "A cheap rate for the whole home from 23:30 to 05:30, and Octopus schedules your car's charging for the cheapest times. Needs a compatible car or charger." },
+    { "id": "cosy-octopus", "match": "Cosy Octopus", "kind": "profile", "name": "Cosy Octopus", "needs": "heatpump", "about": "Three cheap periods a day (04:00 to 07:00, 13:00 to 16:00 and 22:00 to midnight) and a pricier peak from 16:00 to 19:00. For homes with a heat pump." }
+  ],
+  "others": [
+    { "id": "edf-goelectric", "supplier": "EDF", "name": "GoElectric 12m", "off": 6.99, "window": ["00:00", "05:00"], "peak": 30.28, "standing": 57.10, "needs": "ev" },
+    { "id": "eon-next-drive-smart", "supplier": "E.ON Next", "name": "Next Drive Smart", "off": 8.00, "window": ["00:00", "06:00"], "peak": 28.20, "standing": 60.00, "needs": "ev", "note": "Also gives cheap charging outside the window when E.ON schedules it (smart dispatch)." },
+    { "id": "eon-next-drive-fixed", "supplier": "E.ON Next", "name": "Next Drive Fixed", "off": 9.00, "window": ["00:00", "06:00"], "peak": 29.70, "standing": 60.00, "needs": "ev" },
+    { "id": "scottishpower-ev-saver", "supplier": "ScottishPower", "name": "EV Saver", "off": 8.50, "window": ["00:00", "05:00"], "gmt": true, "peak": 31.44, "standing": 48.64, "needs": "ev" },
+    { "id": "good-energy-ev-charge", "supplier": "Good Energy", "name": "EV Charge", "off": 9.00, "window": ["00:00", "05:00"], "peak": 32.96, "standing": 50.01, "needs": "ev" },
+    { "id": "outfox-my-ev", "supplier": "Outfox the Market", "name": "My EV", "off": 7.72, "window": ["00:00", "05:30"], "peak": 30.71, "standing": 50.53, "needs": "ev" },
+    { "id": "ecotricity-ev", "supplier": "Ecotricity", "name": "Smart 1 Year Fixed Green Electricity EV", "off": 7.99, "window": ["00:00", "05:00"], "gmt": true, "peak": 31.26, "standing": 41.43, "needs": "ev" },
+    { "id": "utility-warehouse-ev-gold", "supplier": "Utility Warehouse", "name": "EV Gold", "off": 8.00, "window": ["00:00", "05:00"], "gmt": true, "peak": 30.30, "standing": 44.27, "needs": "ev", "note": "Utility Warehouse tariffs come with taking other Utility Warehouse services." }
+  ],
+  "others_note": "Rates as published in August 2026, before the VAT cut, so we take 5% off. They're national figures: your region may differ by a few pence.",
+  "others_vat_included": 0.05,
+  "others_source": "https://blog.theenergyshop.com/guides/compare-ev-tariffs"
+}

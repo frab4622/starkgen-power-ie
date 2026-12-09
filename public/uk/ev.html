@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EV charging cost on Agile, Intelligent Octopus Go and other UK EV tariffs | StarkGen</title>
+  <meta name="description" content="What it costs to charge an electric car at home on Agile Octopus, Intelligent Octopus Go, E.ON Next Drive, EDF GoElectric and more, for your region.">
+  <link rel="canonical" href="https://starkgen.app/uk/ev">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../ie/power.css">
+  <link rel="stylesheet" href="uk.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand"><a class="wordmark" href="../">StarkGen</a><span class="uk-flag">UK</span></div>
+      <nav class="nav" aria-label="Main">
+        <a href="./">Today</a>
+        <a href="compare.html">Compare tariffs</a>
+        <a href="plans/">Tariffs</a>
+        <a href="ev.html" aria-current="page">EV charging</a>
+        <a href="../ie/">Ireland</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="page">
+    <div id="uk-region" class="uk-region"></div>
+    <h1 class="page-title">What does charging your EV cost on each tariff?</h1>
+    <p class="lede">Agile, Intelligent Octopus Go, E.ON Next Drive and more, against your current rate, worked out on real prices for your area since April.</p>
+    <div class="calc">
+      <form class="calc-form" id="ev-form" novalidate>
+        <h2 class="cmp-h">Your driving</h2>
+        <label for="ev-miles">Miles you drive a year</label>
+        <p class="hint">Your MOT history or a year of odometer readings will tell you. 8,000 is only an example.</p>
+        <input id="ev-miles" name="miles" type="number" inputmode="numeric" min="500" max="60000" step="500">
+        <label for="ev-eff">Miles per kWh</label>
+        <p class="hint">In your car's trip computer. Most electric cars do 3 to 4.</p>
+        <input id="ev-eff" name="eff" type="number" inputmode="decimal" min="1" max="8" step="0.1">
+        <label for="ev-home">Charged at home: <b id="ev-home-val"></b></label>
+        <input id="ev-home" name="home" type="range" min="0" max="100" step="5">
+        <label for="ev-kw">Your home charger, kW</label>
+        <p class="hint">Most wall chargers are 7 kW. A 3-pin plug is about 2.3 kW.</p>
+        <input id="ev-kw" name="kw" type="number" inputmode="decimal" min="1" max="22" step="0.1">
+        <h2 class="cmp-h cmp-h-gap">What you pay now</h2>
+        <label for="ev-rate">The rate you charge at now, p/kWh</label>
+        <p class="hint">On your bill. Filled in with the current price cap (GB average).</p>
+        <input id="ev-rate" name="rate" type="number" inputmode="decimal" min="1" max="99" step="0.01">
+      </form>
+      <section class="calc-result cmp-result" id="ev-result" aria-live="polite"><p class="cmp-wait">Enter your postcode above to see the costs.</p></section>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="footer-name">StarkGen</p>
+      <p>A free, not-for-profit project. Octopus prices from the Octopus Energy public API. Carbon forecast: NESO Carbon Intensity API, CC BY 4.0. Price cap: Ofgem. Other suppliers' rates as published in August 2026. Estimates only, not financial advice.</p>
+      <nav aria-label="More"><a href="../ie/about.html#terms">Terms</a><a href="../ie/about.html#privacy">Privacy</a><a href="plans/">Tariffs</a></nav>
+    </div>
+  </footer>
+  <script type="module" src="ev.js"></script>
+</body>
+</html>

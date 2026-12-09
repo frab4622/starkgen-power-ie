@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agile Octopus prices today for your area, and the greenest hours | StarkGen</title>
+  <meta name="description" content="Today&#x27;s and tomorrow&#x27;s Agile Octopus prices for your region, every half hour, with the cheapest and greenest times to use electricity.">
+  <link rel="canonical" href="https://starkgen.app/uk/">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../ie/power.css">
+  <link rel="stylesheet" href="uk.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand"><a class="wordmark" href="../">StarkGen</a><span class="uk-flag">UK</span></div>
+      <nav class="nav" aria-label="Main">
+        <a href="./" aria-current="page">Today</a>
+        <a href="compare.html">Compare tariffs</a>
+        <a href="plans/">Tariffs</a>
+        <a href="ev.html">EV charging</a>
+        <a href="../ie/">Ireland</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="pw-hero">
+      <div class="pw-wrap">
+        <div id="uk-region" class="uk-region uk-region-hero"></div>
+        <p class="pw-kicker" id="kicker">Agile Octopus prices</p>
+        <h1 class="pw-verdict" id="verdict">Enter your postcode to see today's cheapest hours</h1>
+        <p class="pw-now" id="now"></p>
+      </div>
+    </section>
+    <div class="pw-wrap pw-grid">
+      <section class="pw-chart-card" aria-labelledby="chart-title">
+        <div class="pw-chart-head">
+          <h2 id="chart-title">Today, every half hour</h2>
+          <div class="sort" role="group" aria-label="Day"><button type="button" data-view="today" aria-pressed="true">Today</button><button type="button" data-view="tomorrow" aria-pressed="false">Tomorrow</button></div>
+        </div>
+        <div class="pw-chart" id="chart"><p class="pw-empty">Waiting for your area…</p></div>
+        <p class="pw-legend"><span class="sw cheap"></span> Cheapest third <span class="sw normal"></span> Middle <span class="sw pricey"></span> Priciest third <span class="sw now"></span> Now <span class="uk-dash"></span> Standard variable</p>
+        <details class="pw-table"><summary>Every price as a table</summary><table id="table"></table></details>
+      </section>
+      <aside class="pw-side">
+        <section class="pw-card"><h2>Greenest 3 hours</h2><p class="uk-stat" id="green"><span class="fine">Loading…</span></p></section>
+        <section class="pw-card"><h2>Standard variable now</h2><p class="uk-stat" id="svt"></p></section>
+        <section class="pw-card pw-card-quiet"><h2>Is Agile right for you?</h2><p>Agile is cheap when you can use power overnight or on windy days, and expensive from 4pm to 7pm. <a href="compare.html">Compare it with your current tariff</a> or see what your <a href="ev.html">car would cost to charge</a>.</p></section>
+      </aside>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="footer-name">StarkGen</p>
+      <p>A free, not-for-profit project. Octopus prices from the Octopus Energy public API. Carbon forecast: NESO Carbon Intensity API, CC BY 4.0. Price cap: Ofgem. Other suppliers' rates as published in August 2026. Estimates only, not financial advice.</p>
+      <nav aria-label="More"><a href="../ie/about.html#terms">Terms</a><a href="../ie/about.html#privacy">Privacy</a><a href="plans/">Tariffs</a></nav>
+    </div>
+  </footer>
+  <script type="module" src="today.js"></script>
+</body>
+</html>

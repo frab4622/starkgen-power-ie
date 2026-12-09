@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agile Octopus: rates for your area and whether it&#x27;s worth it | StarkGen</title>
+  <meta name="description" content="Agile Octopus explained: rates for your region, how it works and whether it would save you money, using real half-hourly prices.">
+  <link rel="canonical" href="https://starkgen.app/uk/plans/agile-octopus">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../../ie/power.css">
+  <link rel="stylesheet" href="../uk.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand"><a class="wordmark" href="../../">StarkGen</a><span class="uk-flag">UK</span></div>
+      <nav class="nav" aria-label="Main">
+        <a href=".././">Today</a>
+        <a href="../compare.html">Compare tariffs</a>
+        <a href="../plans/" aria-current="page">Tariffs</a>
+        <a href="../ev.html">EV charging</a>
+        <a href="../../ie/">Ireland</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="page">
+    <div id="uk-region" class="uk-region"></div>
+    <p class="crumbs"><a href="./">Tariffs</a> / Agile Octopus</p>
+    <h1 class="page-title">Agile Octopus</h1>
+    <p class="lede">A new price every half hour, set the day before from the wholesale market. Usually cheapest overnight and on windy or sunny afternoons, most expensive from 4pm to 7pm. Capped at 100p per kWh.</p>
+    <div class="plan-top">
+      <section class="pw-card" aria-labelledby="rates-h">
+        <h2 id="rates-h">Rates for your area</h2>
+        <div id="rates"><p class="fine">Enter your postcode above to see rates for your area.</p></div>
+        
+      </section>
+    </div>
+    <section aria-labelledby="cmp-h">
+      <h2 id="cmp-h" class="sub">Would Agile Octopus save you money?</h2>
+      <p class="lede">It's highlighted below. We use every half hour of real prices since April for your area.</p>
+      <div id="compare"></div>
+    </section>
+    <section aria-labelledby="others-h">
+      <h2 id="others-h" class="sub">Other tariffs</h2>
+      <ul class="plan-list">
+        <li><a href="flexible-octopus.html">Flexible Octopus</a></li>
+        <li><a href="octopus-12m-fixed.html">Octopus 12M Fixed</a></li>
+        <li><a href="octopus-go.html">Octopus Go</a></li>
+        <li><a href="intelligent-octopus-go.html">Intelligent Octopus Go</a></li>
+        <li><a href="cosy-octopus.html">Cosy Octopus</a></li>
+        <li><a href="edf-goelectric.html">EDF GoElectric 12m</a></li>
+        <li><a href="eon-next-drive-smart.html">E.ON Next Next Drive Smart</a></li>
+        <li><a href="eon-next-drive-fixed.html">E.ON Next Next Drive Fixed</a></li>
+        <li><a href="scottishpower-ev-saver.html">ScottishPower EV Saver</a></li>
+        <li><a href="good-energy-ev-charge.html">Good Energy EV Charge</a></li>
+        <li><a href="outfox-my-ev.html">Outfox the Market My EV</a></li>
+        <li><a href="ecotricity-ev.html">Ecotricity Smart 1 Year Fixed Green Electricity EV</a></li>
+        <li><a href="utility-warehouse-ev-gold.html">Utility Warehouse EV Gold</a></li>
+      </ul>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="footer-name">StarkGen</p>
+      <p>A free, not-for-profit project. Octopus prices from the Octopus Energy public API. Carbon forecast: NESO Carbon Intensity API, CC BY 4.0. Price cap: Ofgem. Other suppliers' rates as published in August 2026. Estimates only, not financial advice.</p>
+      <nav aria-label="More"><a href="../../ie/about.html#terms">Terms</a><a href="../../ie/about.html#privacy">Privacy</a><a href="../plans/">Tariffs</a></nav>
+    </div>
+  </footer>
+  <script type="module">
+    import { mountCompare } from "../compare.js";
+    import { showRates } from "../plan-live.js";
+    const rates = document.getElementById("rates");
+    mountCompare(document.getElementById("compare"), { base: "../", highlight: "agile-octopus", regionEl: document.getElementById("uk-region"),
+      onRegion: (r) => showRates(rates, "agile-octopus", r) });
+  </script>
+</body>
+</html>

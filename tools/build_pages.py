@@ -202,6 +202,9 @@ if __name__ == "__main__":
     for f, cur in [("index.html", "index.html"), ("calculator.html", "calculator.html"), ("news.html", "news.html"), ("about.html", "about.html"), ("ev.html", "ev.html")]:
         if (IE / f).exists():
             update_nav(IE / f, cur)
+    import sys; sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import build_uk
+    uk_urls = build_uk.build()
     sitemap(["", "ie/", "ie/calculator.html", "ie/plans/", *[f"ie/plans/{p['id']}.html" for p in data["plans"]],
-             "ie/ev.html", "ie/news.html", "ie/about.html"])
+             "ie/ev.html", "ie/news.html", "ie/about.html", *uk_urls])
     print("built", len(data["plans"]) + 1, "supplier pages and sitemap.xml")
