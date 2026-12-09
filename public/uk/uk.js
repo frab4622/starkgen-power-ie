@@ -71,7 +71,8 @@ async function findProduct(displayName) {
 async function tariffFor(code, region) {
   const d = await json(`${API}/products/${code}/`);
   for (const k of ["single_register_electricity_tariffs", "four_rate_ev_electricity_tariffs"]) {
-    const t = d[k] && d[k]["_" + region] && d[k]["_" + region].direct_debit_monthly;
+    const byPay = d[k] && d[k]["_" + region];
+    const t = byPay && (byPay.direct_debit_monthly || byPay.varying || Object.values(byPay)[0]);
     if (t) return { code, tariff: t.code, t, name: d.display_name };
   }
   throw new Error(`No tariff for this area on ${code}.`);

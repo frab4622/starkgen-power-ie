@@ -11,7 +11,15 @@ export async function mountCompare(root, opts = {}) {
   const form = $("form", root), out = $(".cmp-result", root);
   restore(form); sync(form);
   const rerender = () => { sync(form); save(form); render(form, out, opts); };
-  form.addEventListener("input", (e) => { if (e.target.type !== "file") rerender(); });
+  form.addEventListener("input", (e) => {
+    if (e.target.type === "file") return;
+    // Ticking the car or heat pump adds its use to the yearly total if the total can't already include it.
+    if ((e.target.name === "ev" || e.target.name === "hp") && e.target.checked && !meter) {
+      const v = read(form), extra = e.target.name === "ev" ? v.evKwh : v.hpKwh;
+      if (v.kwh - v.evUse - v.hpUse < 1500) form.elements.kwh.value = Math.round(v.kwh + extra);
+    }
+    rerender();
+  });
   form.addEventListener("submit", (e) => e.preventDefault());
   setupFile(form, rerender);
   await mountRegionBar(opts.regionEl || $(".uk-region", root), (r) => { region = r; if (opts.onRegion) opts.onRegion(r); out.innerHTML = `<p class="cmp-wait">Loading every half hour since April for your area…</p>`; render(form, out, opts); });
@@ -46,7 +54,7 @@ async function render(form, out, opts) {
   if (!hdays.length) { out.innerHTML = `<p class="cmp-wait">Your usage file doesn't overlap with the prices we have (since April 2026). Download a more recent file.</p>`; return; }
 
   const svt = tariffs.find((t) => t.id === "flexible-octopus");
-  const base = v.cur === "svt" && svt ? svt : ownTariff(v);
+  const base = v.cur === "svt" ? (svt || ownTariff({ ...v, cur: "flat", rate: cfg.cap.now.unit, standing: cfg.cap.now.standing })) : ownTariff({ ...v, cur: v.own });
   const now = yearly(base, hdays, v, cfg);
   const eligible = (t) => !t.needs || (t.needs === "ev" && v.ev) || (t.needs === "heatpump" && v.hp);
   const ranked = tariffs.filter((t) => t !== base && eligible(t)).map((t) => ({ t, ...yearly(t, hdays, v, cfg) })).sort((a, b) => a.total - b.total);
