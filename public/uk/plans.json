@@ -17,8 +17,8 @@
   ],
   "others": [
     { "id": "edf-goelectric", "supplier": "EDF", "name": "GoElectric 12m", "off": 6.99, "window": ["00:00", "05:00"], "peak": 30.28, "standing": 57.10, "needs": "ev" },
-    { "id": "eon-next-drive-smart", "supplier": "E.ON Next", "name": "Next Drive Smart", "off": 8.00, "window": ["00:00", "06:00"], "peak": 28.20, "standing": 60.00, "needs": "ev", "note": "Also gives cheap charging outside the window when E.ON schedules it (smart dispatch)." },
-    { "id": "eon-next-drive-fixed", "supplier": "E.ON Next", "name": "Next Drive Fixed", "off": 9.00, "window": ["00:00", "06:00"], "peak": 29.70, "standing": 60.00, "needs": "ev" },
+    { "id": "eon-next-drive-smart", "supplier": "E.ON", "name": "Next Drive Smart", "off": 8.00, "window": ["00:00", "06:00"], "peak": 28.20, "standing": 60.00, "needs": "ev", "note": "Also gives cheap charging outside the window when E.ON schedules it (smart dispatch)." },
+    { "id": "eon-next-drive-fixed", "supplier": "E.ON", "name": "Next Drive Fixed", "off": 9.00, "window": ["00:00", "06:00"], "peak": 29.70, "standing": 60.00, "needs": "ev" },
     { "id": "scottishpower-ev-saver", "supplier": "ScottishPower", "name": "EV Saver", "off": 8.50, "window": ["00:00", "05:00"], "gmt": true, "peak": 31.44, "standing": 48.64, "needs": "ev" },
     { "id": "good-energy-ev-charge", "supplier": "Good Energy", "name": "EV Charge", "off": 9.00, "window": ["00:00", "05:00"], "peak": 32.96, "standing": 50.01, "needs": "ev" },
     { "id": "outfox-my-ev", "supplier": "Outfox the Market", "name": "My EV", "off": 7.72, "window": ["00:00", "05:30"], "peak": 30.71, "standing": 50.53, "needs": "ev" },

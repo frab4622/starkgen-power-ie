@@ -7,7 +7,7 @@ export async function showRates(el, id, region) {
     const { tariffs, days, cfg } = await loadRegion(region);
     const t = tariffs.find((x) => x.id === id);
     if (!t) { el.innerHTML = `<p class="fine">This tariff isn't available in your area right now.</p>`; return; }
-    const vat = 1 + cfg.vat, d = days.at(-1), units = t.unitsFor(d).map((u) => u * vat);
+    const vat = 1 + cfg.vat, d = days.findLast((x) => x.slots.length >= 46) || days.at(-1), units = t.unitsFor(d).map((u) => u * vat);
     const sc = (t.standingFor ? t.standingFor(d) : t.standing) * vat;
     let rows = "";
     if (id === "agile-octopus") {
