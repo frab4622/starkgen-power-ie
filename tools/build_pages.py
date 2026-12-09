@@ -37,7 +37,7 @@ def head(title, desc, canonical, prefix):
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{esc(title)}</title>
   <meta name="description" content="{esc(desc)}">
-  <link rel="canonical" href="https://starkgen.app/{canonical}">
+  <link rel="canonical" href="https://starkgen.app/{canonical.removesuffix('.html')}">
   <meta name="theme-color" content="#FFFFFF">
   <link rel="icon" href="{prefix}../favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
@@ -190,7 +190,7 @@ def update_nav(path, current, prefix=""):
     path.write_text(s)
 
 def sitemap(urls):
-    items = "\n".join(f"  <url><loc>https://starkgen.app/{u}</loc></url>" for u in urls)
+    items = "\n".join(f"  <url><loc>https://starkgen.app/{u.removesuffix('.html')}</loc></url>" for u in urls)
     (ROOT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{items}\n</urlset>\n')
 
 if __name__ == "__main__":
