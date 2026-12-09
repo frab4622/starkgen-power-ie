@@ -54,6 +54,9 @@ export default {
         `StarkGen Power price fetcher is running.\nSUPABASE_URL: ${ok(env.SUPABASE_URL)}\nSUPABASE_SECRET_KEY: ${ok(env.SUPABASE_SECRET_KEY)}\nRUN_KEY: ${ok(env.RUN_KEY)}\n`,
         { headers: { "content-type": "text/plain; charset=utf-8" } });
     }
+    if (url.pathname.startsWith("/uk/api/")) {
+      return ukProxy(url);
+    }
     if (url.pathname === "/run/check") {
       return Response.json(await check(env));
     }
@@ -195,4 +198,27 @@ async function upsert(env, rows) {
     body: JSON.stringify(rows),
   });
   if (!res.ok) throw new Error(`Supabase HTTP ${res.status}: ${await res.text()}`);
+}
+
+// ---- UK: cached pass-through to open APIs (Octopus Energy, NESO carbon intensity) ----
+// The browser does the parsing, so this stays well inside the free plan's CPU limit.
+const UK_UPSTREAMS = {
+  "/uk/api/octo/": { base: "https://api.octopus.energy/", allow: /^v1\/(products\/|industry\/grid-supply-points\/)/ },
+  "/uk/api/carbon/": { base: "https://api.carbonintensity.org.uk/", allow: /^(regional|intensity)\// },
+};
+async function ukProxy(url) {
+  const prefix = Object.keys(UK_UPSTREAMS).find((p) => url.pathname.startsWith(p));
+  if (!prefix) return new Response("Not found", { status: 404 });
+  const { base, allow } = UK_UPSTREAMS[prefix];
+  const path = url.pathname.slice(prefix.length);
+  if (!allow.test(path)) return new Response("Not allowed", { status: 400 });
+  const target = base + path + url.search;
+  // Recent prices change during the day; history and product details much less often.
+  const ttl = /period_to=20(2[0-5]|26-0[4-9]|26-1[01])/.test(url.search) ? 86400 : 1800;
+  const res = await fetch(target, { headers: { Accept: "application/json", "User-Agent": "starkgen.app (free, not-for-profit)" }, cf: { cacheTtl: ttl, cacheEverything: true } });
+  const out = new Response(res.body, res);
+  out.headers.set("Cache-Control", `public, max-age=${Math.min(ttl, 1800)}`);
+  out.headers.set("Access-Control-Allow-Origin", "*");
+  out.headers.delete("Set-Cookie");
+  return out;
 }
