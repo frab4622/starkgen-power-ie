@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EV charging cost calculator for Ireland: dynamic tariffs vs night rate | StarkGen</title>
+  <meta name="description" content="What does it cost to charge an electric car in Ireland? Compare every dynamic tariff, your night rate and public chargers, using a year of real half-hourly prices.">
+  <link rel="canonical" href="https://starkgen.app/ie/ev.html">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="power.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <a class="wordmark" href="../">StarkGen</a>
+        <p class="slogan">Power prices for Ireland, every half hour.</p>
+      </div>
+      <nav class="nav" aria-label="Main">
+        <a href="./">Today</a>
+        <a href="calculator.html">Compare plans</a>
+        <a href="plans/">Suppliers</a>
+        <a href="ev.html" aria-current="page">EV charging</a>
+        <a href="news.html">Energy news</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <h1 class="page-title">What does charging your EV really cost?</h1>
+    <p class="lede">Every dynamic plan against your night rate and public chargers, worked out on a year of real Irish half-hourly prices.</p>
+    <div class="calc">
+      <form class="calc-form" id="ev-form" novalidate>
+        <h2 class="cmp-h">Your driving</h2>
+        <label for="ev-km">Kilometres you drive a year</label>
+        <p class="hint">Your NCT cert or a year of odometer readings will tell you.</p>
+        <input id="ev-km" name="km" type="number" inputmode="numeric" min="1000" max="80000" step="500">
+        <label for="ev-eff">Your car's use, kWh per 100 km</label>
+        <p class="hint">In the car's trip computer. Most electric cars use 14 to 20.</p>
+        <input id="ev-eff" name="eff" type="number" inputmode="decimal" min="8" max="35" step="0.5">
+        <label for="ev-home">Charged at home: <b id="ev-home-val"></b></label>
+        <p class="hint">The rest on public chargers.</p>
+        <input id="ev-home" name="home" type="range" min="0" max="100" step="5">
+        <label for="ev-kw">Your home charger, kW</label>
+        <p class="hint">Most wall chargers are 7.4 kW. A 3-pin plug is about 2.3 kW.</p>
+        <input id="ev-kw" name="kw" type="number" inputmode="decimal" min="1" max="22" step="0.1">
+
+        <h2 class="cmp-h cmp-h-gap">What you pay now</h2>
+        <label for="ev-night">Your night or EV rate, cent per kWh incl. VAT</label>
+        <p class="hint">On your bill. 20c is only an example.</p>
+        <input id="ev-night" name="night" type="number" inputmode="decimal" min="1" max="90" step="0.01">
+        <fieldset class="seg">
+          <legend>Public chargers you use</legend>
+          <label><input type="radio" name="pub" value="standard"> Standard</label>
+          <label><input type="radio" name="pub" value="fast"> Fast</label>
+        </fieldset>
+      </form>
+      <section class="calc-result cmp-result" id="ev-result" aria-live="polite">
+        <p class="cmp-wait">Loading a year of Irish electricity prices…</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="footer-name">StarkGen</p>
+      <p>A free, not-for-profit project. Estimates only, not financial advice.</p>
+      <nav aria-label="Legal"><a href="about.html#terms">Terms</a><a href="about.html#privacy">Privacy</a><a href="./">Today's prices</a></nav>
+    </div>
+  </footer>
+  <script type="module" src="ev.js"></script>
+</body>
+</html>

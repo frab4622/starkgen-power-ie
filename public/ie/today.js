@@ -27,7 +27,7 @@ async function init() {
   for (const s of state.suppliers) {
     sel.insertAdjacentHTML("beforeend", `<option value="${esc(s.slug)}">${esc(s.name)}${s.plan_name ? " " + esc(s.plan_name) : ""} (incl. VAT)</option>`);
   }
-  const saved = store.get("ie-plan");
+  const saved = new URLSearchParams(location.search).get("plan") || store.get("ie-plan");
   if (saved && state.suppliers.some(s => s.slug === saved)) { sel.value = saved; state.supplier = state.suppliers.find(s => s.slug === saved); }
   sel.addEventListener("change", () => {
     state.supplier = state.suppliers.find(s => s.slug === sel.value) || null;

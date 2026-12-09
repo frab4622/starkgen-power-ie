@@ -25,6 +25,8 @@
       <nav class="nav" aria-label="Main">
         <a href="./" aria-current="page">Compare</a>
         <a href="ie/">Today's prices</a>
+        <a href="ie/plans/">Suppliers</a>
+        <a href="ie/ev.html">EV charging</a>
         <a href="ie/news.html">Energy news</a>
       </nav>
     </div>
@@ -100,6 +102,6 @@
     </div>
   </footer>
   <script type="module" src="landing.js"></script>
-  <script type="module">import { mountCompare } from "./ie/compare.js"; mountCompare(document.getElementById("compare"));</script>
+  <script type="module">import { mountCompare } from "./ie/compare.js"; mountCompare(document.getElementById("compare"), { base: "ie/" });</script>
 </body>
 </html>

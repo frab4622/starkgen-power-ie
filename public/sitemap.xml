@@ -1,8 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://starkgen.app/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
-  <url><loc>https://starkgen.app/ie/</loc><changefreq>hourly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://starkgen.app/ie/calculator.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://starkgen.app/ie/news.html</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://starkgen.app/ie/about.html</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://starkgen.app/</loc></url>
+  <url><loc>https://starkgen.app/ie/</loc></url>
+  <url><loc>https://starkgen.app/ie/calculator.html</loc></url>
+  <url><loc>https://starkgen.app/ie/plans/</loc></url>
+  <url><loc>https://starkgen.app/ie/plans/electric-ireland.html</loc></url>
+  <url><loc>https://starkgen.app/ie/plans/bord-gais.html</loc></url>
+  <url><loc>https://starkgen.app/ie/plans/energia.html</loc></url>
+  <url><loc>https://starkgen.app/ie/plans/yuno.html</loc></url>
+  <url><loc>https://starkgen.app/ie/plans/prepaypower.html</loc></url>
+  <url><loc>https://starkgen.app/ie/plans/sse.html</loc></url>
+  <url><loc>https://starkgen.app/ie/ev.html</loc></url>
+  <url><loc>https://starkgen.app/ie/news.html</loc></url>
+  <url><loc>https://starkgen.app/ie/about.html</loc></url>
 </urlset>

@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-06",
+  "checked": "2026-12-09",
   "vat": 0.09,
   "cap_c_kwh": 50,
   "bands": "Night 23:00-08:00, peak 17:00-19:00, day the rest (Irish time)",
@@ -8,8 +8,15 @@
       "id": "electric-ireland",
       "supplier": "Electric Ireland",
       "plan": "Dynamic Price Plan",
-      "base_ex_vat": { "day": 18.17, "night": 7.82, "peak": 20.69 },
-      "standing_ex_vat": { "urban": 301.45, "rural": 367.41 },
+      "base_ex_vat": {
+        "day": 18.17,
+        "night": 7.82,
+        "peak": 20.69
+      },
+      "standing_ex_vat": {
+        "urban": 301.45,
+        "rural": 367.41
+      },
       "service_ex_vat_day": 0,
       "source": "https://www.electricireland.ie/residential/electricity-and-gas/dynamic-price-plans",
       "note": "Base rates (19.81c day, 8.52c night, 22.55c peak incl. VAT) and standing charges (€328.58 urban, €400.48 rural incl. VAT) as reported by independent comparisons. Electric Ireland doesn't publish this price list on the page above, so check before switching."
@@ -18,8 +25,15 @@
       "id": "bord-gais",
       "supplier": "Bord Gáis Energy",
       "plan": "Smart Dynamic",
-      "base_ex_vat": { "day": 17.45, "night": 17.45, "peak": 17.45 },
-      "standing_ex_vat": { "urban": 318.86, "rural": 378.94 },
+      "base_ex_vat": {
+        "day": 17.45,
+        "night": 17.45,
+        "peak": 17.45
+      },
+      "standing_ex_vat": {
+        "urban": 318.86,
+        "rural": 378.94
+      },
       "service_ex_vat_day": 0,
       "source": "https://www.bordgaisenergy.ie/home/our-tariffs",
       "note": "Prices from 9 October 2026. One base rate for every half hour."
@@ -28,8 +42,15 @@
       "id": "energia",
       "supplier": "Energia",
       "plan": "Smart Dynamic",
-      "base_ex_vat": { "day": 20.16, "night": 11.48, "peak": 21.03 },
-      "standing_ex_vat": { "urban": 275.0, "rural": 349.25 },
+      "base_ex_vat": {
+        "day": 20.16,
+        "night": 11.48,
+        "peak": 21.03
+      },
+      "standing_ex_vat": {
+        "urban": 275.0,
+        "rural": 349.25
+      },
       "service_ex_vat_day": 0,
       "source": "https://www.energia.ie/about-energia/our-tariffs",
       "note": "Base rates from 2 June 2026."
@@ -38,7 +59,11 @@
       "id": "yuno",
       "supplier": "Yuno Energy",
       "plan": "Smart Dynamic",
-      "base_ex_vat": { "day": 22.74, "night": 10.35, "peak": 25.19 },
+      "base_ex_vat": {
+        "day": 22.74,
+        "night": 10.35,
+        "peak": 25.19
+      },
       "standing_ex_vat": null,
       "service_ex_vat_day": 0,
       "source": "https://www.bonkers.ie/compare-gas-electricity-prices/yuno-energy/XJM69Q/smart-dynamic-electricity/",
@@ -48,7 +73,11 @@
       "id": "prepaypower",
       "supplier": "PrepayPower",
       "plan": "Smart Dynamic",
-      "base_ex_vat": { "day": 22.74, "night": 10.35, "peak": 25.19 },
+      "base_ex_vat": {
+        "day": 22.74,
+        "night": 10.35,
+        "peak": 25.19
+      },
       "standing_ex_vat": null,
       "service_ex_vat_day": 0.4132,
       "source": "https://www.prepaypower.ie/dynamic-pricing-explained",
@@ -64,5 +93,20 @@
       "source": "https://www.sseairtricity.com/ie/home/help-centre/dynamic-tariffs/what-is-a-dynamic-electricity-price-contract",
       "note": "SSE Airtricity hasn't published its dynamic base rates or standing charge, so we can't include it yet."
     }
-  ]
+  ],
+  "pso_ex_vat_month": 0.51,
+  "pso_note": "PSO levy €0.51 a month before VAT from 1 October 2026 (CRU).",
+  "pso_source": "https://www.cru.ie/about-us/news/cru-approves-202627-electricity-network-charges-and-reduced-pso-levy/",
+  "example_tou_inc_vat": {
+    "day": 48.49,
+    "night": 35.8,
+    "peak": 59.03,
+    "label": "Bord Gáis Energy's standard smart rates before discounts"
+  },
+  "public_charging": {
+    "standard": 70,
+    "fast": 83,
+    "label": "ESB ecars pay as you go",
+    "source": "https://esb.ie/ecars/price-plans/pricing-terms"
+  }
 }

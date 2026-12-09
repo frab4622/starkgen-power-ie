@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SSE Airtricity Dynamic: rates and whether it&#x27;s worth it | StarkGen</title>
+  <meta name="description" content="SSE Airtricity Dynamic in Ireland: base rates, standing charges, how the half-hourly price works, and whether it would save you money. Checked 9 December 2026.">
+  <link rel="canonical" href="https://starkgen.app/ie/plans/sse.html">
+  <meta name="theme-color" content="#FFFFFF">
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../styles.css">
+  <link rel="stylesheet" href="../power.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <a class="wordmark" href="../../">StarkGen</a>
+      </div>
+      <nav class="nav" aria-label="Main">
+        <a href=".././">Today</a>
+        <a href="../calculator.html">Compare plans</a>
+        <a href="../plans/" aria-current="page">Suppliers</a>
+        <a href="../ev.html">EV charging</a>
+        <a href="../news.html">Energy news</a>
+        <a href="../about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <p class="crumbs"><a href="./">Suppliers</a> / SSE Airtricity</p>
+    <h1 class="page-title">SSE Airtricity Dynamic</h1>
+    <p class="lede">What SSE Airtricity's dynamic tariff costs, how its price is built, and whether it would save you money compared with what you pay now. Rates checked 9 December 2026.</p>
+
+    <div class="plan-top">
+      <section class="pw-card" aria-labelledby="rates-h">
+        <h2 id="rates-h">Rates, including VAT</h2>
+        <table class="plan-rates">
+          <tr><th scope="row">Base rate</th><td>Not published</td></tr>
+          <tr><th scope="row">Plus the market price for that half hour</th><td>0c to 54.50c</td></tr>
+          <tr><th scope="row">Standing charge</th><td>Not published</td></tr>
+          <tr><th scope="row">PSO levy (same on every plan)</th><td>€6.67 a year</td></tr>
+        </table>
+        <p class="fine">SSE Airtricity hasn&#x27;t published its dynamic base rates or standing charge, so we can&#x27;t include it yet. Source: <a href="https://www.sseairtricity.com/ie/home/help-centre/dynamic-tariffs/what-is-a-dynamic-electricity-price-contract" target="_blank" rel="noopener">SSE Airtricity</a>.</p>
+      </section>
+    </div>
+
+    <section class="plan-how" aria-labelledby="how-h">
+      <h2 id="how-h" class="sub">How the price works</h2>
+      <p>Every half hour you pay the supplier's base rate plus the day-ahead market price for that half hour, set the day before at the SEMOpx auction. The market part is never charged below 0c and is capped at 54.50c including VAT. On top come the standing charge and the PSO levy, which are the same whatever you use.</p>
+      <p>That means it pays to move big jobs like the dishwasher, washing machine or car charging into the cheapest hours, usually overnight and sometimes in the middle of windy days.</p>
+    </section>
+
+    <section aria-labelledby="cmp-h">
+      <h2 id="cmp-h" class="sub">Would SSE Airtricity save you money?</h2>
+      <p class="lede">We can't rank this plan until its standing charge is published, but you can compare the others. We use a year of real half-hourly prices, and your own smart meter file if you have one.</p>
+      <div id="compare"></div>
+    </section>
+
+    <section aria-labelledby="others-h">
+      <h2 id="others-h" class="sub">Other dynamic plans in Ireland</h2>
+      <ul class="plan-list">
+          <li><a href="electric-ireland.html">Electric Ireland Dynamic Price Plan</a></li>
+          <li><a href="bord-gais.html">Bord Gáis Energy Smart Dynamic</a></li>
+          <li><a href="energia.html">Energia Smart Dynamic</a></li>
+          <li><a href="yuno.html">Yuno Energy Smart Dynamic</a></li>
+          <li><a href="prepaypower.html">PrepayPower Smart Dynamic</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="footer-name">StarkGen</p>
+      <p>A free, not-for-profit project. Prices are day-ahead market results from SEMOpx; supplier rates are from their published price lists. Estimates only, not financial advice.</p>
+      <nav aria-label="More"><a href="../about.html#terms">Terms</a><a href="../about.html#privacy">Privacy</a><a href="../plans/">Suppliers</a></nav>
+    </div>
+  </footer>
+  <script type="module">
+    import { mountCompare } from "../compare.js";
+    import { mountPlanLive } from "../plan-live.js";
+    mountCompare(document.getElementById("compare"), { base: "../", highlight: "sse" });
+    
+  </script>
+</body>
+</html>
