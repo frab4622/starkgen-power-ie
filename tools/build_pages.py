@@ -194,7 +194,7 @@ def plan_page(p):
     b = p.get("base_ex_vat")
     short = ("rates not published yet" if not b else f"{c(b['day'])} at all times" if b["day"] == b["night"] == b["peak"]
              else f"{c(b['night'])} night, {c(b['day'])} day, {c(b['peak'])} peak")
-    desc = f"{p['supplier']} dynamic plan, {month_year()}: {short} incl. VAT, plus the market price. What is it, and would it save you money? Free calculator."
+    desc = (f"{p['supplier']} dynamic plan, {month_year()}: {short} incl. VAT, plus the market price. What is it, and would it save you money? Free calculator." if b else f"{p['supplier']} dynamic plan, {month_year()}: what it is, what we know so far, and how it compares with every other Irish dynamic tariff.")
     page = head(f"{p['supplier']} rates {month_year()}: dynamic plan explained | StarkGen",
                 desc, f"ie/plans/{p['id']}.html", "../", ld) + body + foot("../") + script
     return page.replace("{NAV}", ie_nav("plans/", "../"))
