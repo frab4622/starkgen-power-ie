@@ -221,13 +221,69 @@ def overview_page():
     </div>
     <p class="fine">Plus the PSO levy, {eur(data['pso_ex_vat_month'] * 12)} a year on every plan. Base rates differ by time of day on some plans: night 23:00 to 08:00, peak 17:00 to 19:00.</p>
     <h2 class="sub">Which one is cheapest for you?</h2>
-    <p>That depends on when you use electricity. <a href="../calculator.html">Compare the plans with your own usage</a>, or check what charging an electric car would cost on each one with the <a href="../ev.html">EV charging calculator</a>.</p>
+    <p>That depends on when you use electricity. <a href="../calculator.html">Compare the plans with your own usage</a>, or check what charging an electric car would cost on each one with the <a href="../ev.html">EV charging calculator</a>. Thinking of a fixed-rate plan instead? <a href="../fixed-vs-dynamic.html">See fixed or dynamic: which is cheaper</a>.</p>
   </main>
 """
     page = head(f"Electricity rates in Ireland compared, {month_year()}: every supplier's dynamic plan | StarkGen",
                 "Electric Ireland, Bord Gáis, Energia, Yuno, PrepayPower and SSE side by side: base rates, standing charges and which is cheapest for your home.",
                 "ie/plans/", "../") + body + foot("../") + "</body>\n</html>\n"
     return page.replace("{NAV}", ie_nav("plans/", "../"))
+
+def fixed_vs_dynamic_page():
+    r = json.loads((Path(__file__).resolve().parent / "fixed_vs_dynamic.json").read_text())
+    fmt = lambda v: f"€{v:,.0f}"
+    names = {"typical": "Typical home, 4,200 kWh a year", "ev": "With an electric car, 6,700 kWh", "heatpump": "With a heat pump, 8,200 kWh"}
+    rows, best = [], {}
+    for k, v in r.items():
+        sup, cost = min(v["dynamic"].items(), key=lambda x: x[1]); best[k] = (sup, cost)
+        rows.append(f'          <tr><th scope="row">{names[k]}</th><td>{fmt(v["standard_42_4"])}</td><td>{fmt(v["discount_28_49"])}</td><td>{fmt(cost)}<span>{esc(sup)}</span></td></tr>')
+    t = r["typical"]; e = r["ev"]
+    save_std = t["standard_42_4"] - best["typical"][1]; gap_disc = best["typical"][1] - t["discount_28_49"]
+    ev_save = e["standard_42_4"] - best["ev"][1]
+    qa = [
+        ("Can you still get a fixed-rate electricity plan in Ireland?", "Hardly. Most suppliers withdrew fixed-price plans by early 2026 and moved to variable, smart and dynamic tariffs. What's still sold as 'fixed term' usually fixes the contract length and discount, not the price itself."),
+        ("Is dynamic electricity cheaper than a fixed or standard rate?", f"Against a standard rate, yes for most homes: over the last 12 months a typical home would have saved about {fmt(save_std)} on the cheapest dynamic plan. But a 12-month new-customer discount at around 28.5c per kWh was cheaper still, by about {fmt(gap_disc)} a year."),
+        ("Who should choose a dynamic tariff?", f"Homes that can move use to the night or to windy days, above all with an electric car: an EV home would have saved about {fmt(ev_save)} a year compared with a standard rate."),
+        ("Who should stay on a fixed-term discount plan?", "Homes that use most of their electricity in the evening and can't shift it, and anyone who wants a predictable bill. Check when your discount ends: after that you move to the standard rate."),
+    ]
+    faq_html = "\n".join(f"      <h3>{esc(q)}</h3>\n      <p>{esc(a)}</p>" for q, a in qa)
+    ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}
+    body = f"""
+  <main id="main" class="page narrow">
+    <h1 class="page-title">Fixed rate or dynamic electricity in Ireland: which is cheaper?</h1>
+    <p class="lede">We ran three typical Irish homes through every half hour of the last 12 months of real market prices. Here's what each would have paid.</p>
+
+    <div class="card fvd-answer">
+      <h2>The short answer</h2>
+      <p>True fixed-price plans have almost disappeared in Ireland. Against a <b>standard rate</b>, a dynamic plan saved a typical home about <b>{fmt(save_std)} a year</b>. But a <b>12-month new-customer discount</b> was cheaper still: {fmt(t["discount_28_49"])} a year against {fmt(best["typical"][1])}. With an electric car, dynamic saved about <b>{fmt(ev_save)}</b> against a standard rate.</p>
+    </div>
+
+    <h2 class="sub">What three homes would have paid in a year</h2>
+    <div class="card plan-table-wrap">
+      <table class="cmp-table fvd-table">
+        <thead><tr><th scope="col">Home</th><th scope="col">Standard rate (42.4c)</th><th scope="col">12-month discount (28.49c)</th><th scope="col">Cheapest dynamic plan</th></tr></thead>
+        <tbody>
+{chr(10).join(rows)}
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">Real day-ahead prices from 14 December 2025 to 13 December 2026, urban standing charges, 9% VAT and the PSO levy. Each home moves 15% of its use to the cheapest hours (25% with a car, which charges overnight). The standard rate is the Irish average 24-hour rate in November 2026; the discount is Electric Ireland's advertised new-customer rate. Both use a €262 standing charge as an example. Dynamic plan rates checked {checked_long()}.</p>
+
+    <h2 class="sub">Your home will be different</h2>
+    <p>When you use electricity matters more than how much. <a href="calculator.html">Put in your own rates or your smart meter file</a> to get your answer, or see <a href="ev.html">what charging your car would cost</a> on each plan.</p>
+
+    <section class="plan-faq" aria-labelledby="faq-h">
+      <h2 id="faq-h" class="sub">Common questions</h2>
+{faq_html}
+    </section>
+    <p class="fine">Sources: <a href="https://selectra.ie/energy/guides/prices/fixed-rate-electricity-plans" target="_blank" rel="noopener">Selectra</a> (fixed plans withdrawn), <a href="https://www.electricireland.ie/switch" target="_blank" rel="noopener">Electric Ireland</a> (new-customer rate), supplier price lists on our <a href="plans/">suppliers page</a>. An estimate, not financial advice.</p>
+  </main>
+"""
+    page = head("Fixed rate or dynamic electricity in Ireland: which is cheaper? (2026) | StarkGen",
+                f"Fixed-price electricity plans have almost gone in Ireland. We compared standard, 12-month discount and dynamic plans on a year of real prices: dynamic saved a typical home about {fmt(save_std)}.",
+                "ie/fixed-vs-dynamic.html", "", ld) + body + foot("") + "</body>\n</html>\n"
+    return page.replace("{NAV}", ie_nav("calculator.html", ""))
 
 def update_nav(path, current, prefix=""):
     s = path.read_text()
@@ -244,6 +300,7 @@ if __name__ == "__main__":
     (out / "index.html").write_text(overview_page())
     for p in data["plans"]:
         (out / f"{p['id']}.html").write_text(plan_page(p))
+    (IE / "fixed-vs-dynamic.html").write_text(fixed_vs_dynamic_page())
     for f, cur in [("index.html", "index.html"), ("calculator.html", "calculator.html"), ("news.html", "news.html"), ("about.html", "about.html"), ("ev.html", "ev.html")]:
         if (IE / f).exists():
             update_nav(IE / f, cur)
@@ -251,5 +308,5 @@ if __name__ == "__main__":
     import build_uk
     uk_urls = build_uk.build()
     sitemap(["", "ie/", "ie/calculator.html", "ie/plans/", *[f"ie/plans/{p['id']}.html" for p in data["plans"]],
-             "ie/ev.html", "ie/news.html", "ie/about.html", *uk_urls])
+             "ie/ev.html", "ie/fixed-vs-dynamic.html", "ie/news.html", "ie/about.html", *uk_urls])
     print("built", len(data["plans"]) + 1, "supplier pages and sitemap.xml")

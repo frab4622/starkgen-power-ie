@@ -180,3 +180,10 @@
 @media (max-width: 900px) { .plan-top > :first-child, .plan-top > .plan-live, .plan-top > :only-child { grid-column: 1 / -1; } }
 .plan-faq h3 { margin: 24px 0 6px; font-size: 18px; }
 .plan-faq p { margin: 0; max-width: 64ch; }
+.fvd-answer { background: var(--bg-hero-pastel); border-color: transparent; margin: 8px 0 12px; }
+.fvd-answer h2 { margin: 0 0 8px; font-size: 20px; }
+.fvd-answer p { margin: 0; color: #2A2640; font-size: 16.5px; }
+.fvd-table { min-width: 620px; }
+.fvd-table td { font-weight: var(--fw-medium); }
+.fvd-table td span { display: block; font-size: 12.5px; font-weight: var(--fw-regular); color: var(--ink-tertiary); }
+.fvd-table th:nth-child(3), .fvd-table td:nth-child(3) { text-align: right !important; }
