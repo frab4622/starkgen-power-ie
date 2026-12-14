@@ -178,3 +178,5 @@
 .plan-overview th:nth-child(2), .plan-overview th:last-child { text-align: left !important; }
 .plan-overview tbody th a { font-weight: var(--fw-medium); }
 @media (max-width: 900px) { .plan-top > :first-child, .plan-top > .plan-live, .plan-top > :only-child { grid-column: 1 / -1; } }
+.plan-faq h3 { margin: 24px 0 6px; font-size: 18px; }
+.plan-faq p { margin: 0; max-width: 64ch; }

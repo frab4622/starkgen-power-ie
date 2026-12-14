@@ -17,6 +17,37 @@ def checked_long():
     d = date.fromisoformat(data["checked"])
     return f"{d.day} {d.strftime('%B %Y')}"
 
+ABOUT = {
+    "electric-ireland": "Electric Ireland is Ireland's largest household electricity supplier.",
+    "bord-gais": "Bord Gáis Energy is an Irish gas and electricity supplier.",
+    "energia": "Energia is an Irish electricity and gas supplier.",
+    "yuno": "Yuno Energy is an Irish electricity and gas supplier.",
+    "prepaypower": "PrepayPower is an Irish electricity supplier for pay-as-you-go homes: you top up credit in advance instead of getting a bill.",
+    "sse": "SSE Airtricity is an Irish electricity and gas supplier.",
+}
+def month_year():
+    from datetime import date
+    d = date.fromisoformat(data["checked"]); return d.strftime("%B %Y")
+
+def rates_sentence(p):
+    b, s = p.get("base_ex_vat"), p.get("standing_ex_vat")
+    if not b: return f"{p['supplier']} hasn't published its dynamic base rates yet."
+    if b["day"] == b["night"] == b["peak"]: r = f"a base rate of {c(b['day'])} per kWh at all times"
+    else: r = f"base rates of {c(b['night'])} at night, {c(b['day'])} by day and {c(b['peak'])} at peak (5pm to 7pm)"
+    out = f"{p['supplier']}'s dynamic plan charges {r}, including VAT, plus the half-hourly market price"
+    if p.get("service_ex_vat_day"): out += f", and a service charge of {eur(p['service_ex_vat_day'])} a day"
+    if s: out += f". The standing charge is {eur(s['urban'])} a year in towns and {eur(s['rural'])} in rural areas"
+    return out + "."
+
+def faq(p):
+    sup = p["supplier"]
+    return [
+        (f"What is {sup}?", ABOUT.get(p["id"], f"{sup} is an Irish electricity supplier.") + f" Its {p['plan']} plan is a dynamic tariff: the price changes every half hour with the wholesale market."),
+        (f"What are {sup}'s rates?", rates_sentence(p) + f" Rates checked {checked_long()}."),
+        (f"Is {sup}'s dynamic plan cheaper than a fixed rate?", "It depends on when you use electricity. Homes that can run the dishwasher, washing machine or car charger at night or on windy days save most. Use the calculator on this page with your own usage or smart meter file to see your answer."),
+        ("How much does it cost to charge an electric car on it?", "Charging overnight in the cheapest half hours is usually the cheapest way. Our EV charging calculator works it out for your car and mileage on every plan."),
+    ]
+
 # ---- shared navigation for Ireland pages (href relative to /ie/) ------------
 IE_NAV = [("index.html", "Today"), ("calculator.html", "Compare plans"), ("plans/", "Suppliers"),
           ("ev.html", "EV charging"), ("news.html", "Energy news"), ("about.html", "About")]
@@ -29,7 +60,7 @@ def ie_nav(current, prefix):
         out.append(f'        <a href="{prefix}{target}"{cur}>{label}</a>')
     return "\n".join(out)
 
-def head(title, desc, canonical, prefix):
+def head(title, desc, canonical, prefix, ld=None):
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -44,6 +75,7 @@ def head(title, desc, canonical, prefix):
   <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{prefix}../styles.css">
   <link rel="stylesheet" href="{prefix}power.css">
+{('  <script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>') if ld else ""}
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -149,9 +181,22 @@ def plan_page(p):
 </body>
 </html>
 """
-    page = head(f"{name}: rates and whether it's worth it | StarkGen",
-                f"{name} in Ireland: base rates, standing charges, how the half-hourly price works, and whether it would save you money. Checked {checked_long()}.",
-                f"ie/plans/{p['id']}.html", "../") + body + foot("../") + script
+    qa = faq(p)
+    faq_html = "\n".join(f"      <h3>{esc(q)}</h3>\n      <p>{esc(a)}</p>" for q, a in qa)
+    body = body.replace("    <section aria-labelledby=\"others-h\">", f"""    <section class="plan-faq" aria-labelledby="faq-h">
+      <h2 id="faq-h" class="sub">{esc(p['supplier'])}: common questions</h2>
+{faq_html}
+    </section>
+
+    <section aria-labelledby="others-h">""")
+    ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}
+    b = p.get("base_ex_vat")
+    short = ("rates not published yet" if not b else f"{c(b['day'])} at all times" if b["day"] == b["night"] == b["peak"]
+             else f"{c(b['night'])} night, {c(b['day'])} day, {c(b['peak'])} peak")
+    desc = f"{p['supplier']} dynamic plan, {month_year()}: {short} incl. VAT, plus the market price. What is it, and would it save you money? Free calculator."
+    page = head(f"{p['supplier']} rates {month_year()}: dynamic plan explained | StarkGen",
+                desc, f"ie/plans/{p['id']}.html", "../", ld) + body + foot("../") + script
     return page.replace("{NAV}", ie_nav("plans/", "../"))
 
 def overview_page():
@@ -179,8 +224,8 @@ def overview_page():
     <p>That depends on when you use electricity. <a href="../calculator.html">Compare the plans with your own usage</a>, or check what charging an electric car would cost on each one with the <a href="../ev.html">EV charging calculator</a>.</p>
   </main>
 """
-    page = head("Dynamic electricity plans in Ireland compared | StarkGen",
-                "Every Irish supplier's dynamic electricity tariff side by side: base rates, standing charges and how they work.",
+    page = head(f"Electricity rates in Ireland compared, {month_year()}: every supplier's dynamic plan | StarkGen",
+                "Electric Ireland, Bord Gáis, Energia, Yuno, PrepayPower and SSE side by side: base rates, standing charges and which is cheapest for your home.",
                 "ie/plans/", "../") + body + foot("../") + "</body>\n</html>\n"
     return page.replace("{NAV}", ie_nav("plans/", "../"))
 
