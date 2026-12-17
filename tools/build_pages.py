@@ -12,6 +12,34 @@ esc = lambda s: html.escape(str(s), quote=True)
 c = lambda v: f"{v * VAT:.2f}c"
 eur = lambda v: f"€{v * VAT:,.2f}"
 
+import sys as _sys, datetime as _dt
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+import prices as P
+TODAY = _dt.datetime.now(P.TZ).date()
+UPDATED = f"{TODAY.day} {TODAY.strftime('%b')}"
+UPDATED_LONG = f"{TODAY.day} {TODAY.strftime('%B %Y')}"
+MONTH = TODAY.strftime("%B %Y")
+PSO_YEAR = data["pso_ex_vat_month"] * 12 * VAT
+try:
+    YEAR = P.load(365)
+    LAST30 = dict(list(YEAR.items())[-30:])
+    AVG = P.averages(LAST30, data["plans"], VAT, data["cap_c_kwh"])
+except Exception as e:  # keep building with the last known numbers if Supabase is down
+    print("price data unavailable:", e); YEAR, AVG = None, {}
+c1 = lambda v: f"{v:.1f}c"
+
+def avg_short(pid):
+    a = AVG.get(pid)
+    if not a: return None
+    return f"{c1(a['all'])} per kWh" if "night" not in a or abs(a["night"] - a["day"]) < 0.05 else f"{c1(a['night'])} night, {c1(a['day'])} day"
+
+def avg_sentence(p):
+    a = AVG.get(p["id"])
+    if not a: return ""
+    flat = abs(a["night"] - a["day"]) < 0.05
+    parts = f"{c1(a['all'])} per kWh" if flat else f"{c1(a['night'])} at night, {c1(a['day'])} by day and {c1(a['peak'])} at peak"
+    return f"Over the last 30 days, {p['supplier']}'s dynamic plan cost on average {parts}, including VAT and the market price."
+
 def checked_long():
     from datetime import date
     d = date.fromisoformat(data["checked"])
@@ -43,7 +71,7 @@ def faq(p):
     sup = p["supplier"]
     return [
         (f"What is {sup}?", ABOUT.get(p["id"], f"{sup} is an Irish electricity supplier.") + f" Its {p['plan']} plan is a dynamic tariff: the price changes every half hour with the wholesale market."),
-        (f"What are {sup}'s rates?", rates_sentence(p) + f" Rates checked {checked_long()}."),
+        (f"What are {sup}'s rates?", rates_sentence(p) + " " + avg_sentence(p) + f" Rates checked {checked_long()}."),
         (f"Is {sup}'s dynamic plan cheaper than a fixed rate?", "It depends on when you use electricity. Homes that can run the dishwasher, washing machine or car charger at night or on windy days save most. Use the calculator on this page with your own usage or smart meter file to see your answer."),
         ("How much does it cost to charge an electric car on it?", "Charging overnight in the cheapest half hours is usually the cheapest way. Our EV charging calculator works it out for your car and mileage on every plan."),
     ]
@@ -124,6 +152,23 @@ def rates_rows(p):
     rows.append(("PSO levy (same on every plan)", f"{eur(data['pso_ex_vat_month'] * 12)} a year"))
     return "\n".join(f"          <tr><th scope=\"row\">{esc(a)}</th><td>{esc(v)}</td></tr>" for a, v in rows)
 
+def avg_card(p):
+    a = AVG.get(p["id"])
+    if not a: return ""
+    flat = abs(a["night"] - a["day"]) < 0.05
+    cells = ([("Average, any time", a["all"])] if flat else [("Night", a["night"]), ("Day", a["day"]), ("Peak, 5–7pm", a["peak"])])
+    tiles = "".join(f'<div><span>{k}</span><b>{c1(v)}</b></div>' for k, v in cells)
+    return f"""    <section class="avg-card" aria-labelledby="avg-h">
+      <h2 id="avg-h">What you actually paid per kWh, last 30 days</h2>
+      <div class="avg-tiles">{tiles}</div>
+      <p class="fine">Average of every half hour, market price included, incl. VAT. Updated {UPDATED_LONG}.</p>
+    </section>
+"""
+
+def explainer_link(p):
+    return ('    <p><a href="../what-is-prepaypower.html">New to PrepayPower? How it works, top-ups and what it costs</a></p>\n'
+            if p["id"] == "prepaypower" else "")
+
 def plan_page(p):
     name = f"{p['supplier']} {p['plan']}"
     ranked = bool(p.get("base_ex_vat") and p.get("standing_ex_vat"))
@@ -141,6 +186,7 @@ def plan_page(p):
     <p class="crumbs"><a href="./">Suppliers</a> / {esc(p['supplier'])}</p>
     <h1 class="page-title">{esc(name)}</h1>
     <p class="lede">What {esc(p['supplier'])}'s dynamic tariff costs, how its price is built, and whether it would save you money compared with what you pay now. Rates checked {checked_long()}.</p>
+{avg_card(p)}{explainer_link(p)}
 
     <div class="plan-top">
       <section class="pw-card" aria-labelledby="rates-h">
@@ -194,8 +240,16 @@ def plan_page(p):
     b = p.get("base_ex_vat")
     short = ("rates not published yet" if not b else f"{c(b['day'])} at all times" if b["day"] == b["night"] == b["peak"]
              else f"{c(b['night'])} night, {c(b['day'])} day, {c(b['peak'])} peak")
-    desc = (f"{p['supplier']} dynamic plan, {month_year()}: {short} incl. VAT, plus the market price. What is it, and would it save you money? Free calculator." if b else f"{p['supplier']} dynamic plan, {month_year()}: what it is, what we know so far, and how it compares with every other Irish dynamic tariff.")
-    page = head(f"{p['supplier']} rates {month_year()}: dynamic plan explained | StarkGen",
+    a = AVG.get(p["id"])
+    if a:
+        flat = abs(a["night"] - a["day"]) < 0.05
+        avg_txt = f"{c1(a['all'])} per kWh" if flat else f"{c1(a['night'])} night, {c1(a['day'])} day, {c1(a['peak'])} peak"
+        desc = f"Updated {UPDATED}: {p['supplier']} cost {avg_txt} on average over the last 30 days, incl. VAT. See what you'd really pay a year, worked out on real prices. Free calculator."
+        title = f"{p['supplier']} rates {MONTH}: {avg_short(p['id'])} | StarkGen"
+    else:
+        desc = (f"{p['supplier']} dynamic plan, {MONTH}: {short} incl. VAT, plus the market price. What is it, and would it save you money? Free calculator." if b else f"Updated {UPDATED}: {p['supplier']}'s dynamic plan, what we know so far, and how it compares with every other Irish dynamic tariff.")
+        title = f"{p['supplier']} rates {MONTH}: dynamic plan explained | StarkGen"
+    page = head(title,
                 desc, f"ie/plans/{p['id']}.html", "../", ld) + body + foot("../") + script
     return page.replace("{NAV}", ie_nav("plans/", "../"))
 
@@ -206,14 +260,15 @@ def overview_page():
         base = ("Not published" if not b else c(b["day"]) if b["day"] == b["night"] == b["peak"]
                 else f"{c(b['night'])} night, {c(b['day'])} day, {c(b['peak'])} peak")
         stand = "Not published" if not s else f"{eur(s['urban'])} urban, {eur(s['rural'])} rural"
-        rows.append(f'          <tr><th scope="row"><a href="{esc(p["id"])}.html">{esc(p["supplier"])}</a><span>{esc(p["plan"])}</span></th><td>{esc(base)}</td><td>{esc(stand)}</td></tr>')
+        avg = esc(avg_short(p["id"]) or "–")
+        rows.append(f'          <tr><th scope="row"><a href="{esc(p["id"])}.html">{esc(p["supplier"])}</a><span>{esc(p["plan"])}</span></th><td>{avg}</td><td>{esc(base)}</td><td>{esc(stand)}</td></tr>')
     body = f"""
   <main id="main" class="page">
     <h1 class="page-title">Dynamic electricity plans in Ireland</h1>
-    <p class="lede">Every supplier's dynamic tariff side by side. Each one adds its base rate to the half-hourly market price. Rates include VAT and were checked {checked_long()}.</p>
+    <p class="lede">Every supplier's dynamic tariff side by side. Each one adds its base rate to the half-hourly market price. Rates include VAT and were checked {checked_long()}. Averages updated {UPDATED_LONG}.</p>
     <div class="card plan-table-wrap">
       <table class="cmp-table plan-overview">
-        <thead><tr><th scope="col">Supplier</th><th scope="col">Base rate on top of the market price</th><th scope="col">Standing charge a year</th></tr></thead>
+        <thead><tr><th scope="col">Supplier</th><th scope="col">Average paid, last 30 days</th><th scope="col">Base rate on top of the market price</th><th scope="col">Standing charge a year</th></tr></thead>
         <tbody>
 {chr(10).join(rows)}
         </tbody>
@@ -224,13 +279,20 @@ def overview_page():
     <p>That depends on when you use electricity. <a href="../calculator.html">Compare the plans with your own usage</a>, or check what charging an electric car would cost on each one with the <a href="../ev.html">EV charging calculator</a>. Thinking of a fixed-rate plan instead? <a href="../fixed-vs-dynamic.html">See fixed or dynamic: which is cheaper</a>.</p>
   </main>
 """
-    page = head(f"Electricity rates in Ireland compared, {month_year()}: every supplier's dynamic plan | StarkGen",
-                "Electric Ireland, Bord Gáis, Energia, Yuno, PrepayPower and SSE side by side: base rates, standing charges and which is cheapest for your home.",
+    cheap = min(((q["supplier"], AVG[q["id"]]["all"]) for q in data["plans"] if q["id"] in AVG), key=lambda x: x[1], default=None)
+    lead = f"Updated {UPDATED}: cheapest lately was {cheap[0]}, {c1(cheap[1])} per kWh on average over 30 days. " if cheap else ""
+    page = head(f"Electricity rates in Ireland compared, {MONTH}: every supplier's dynamic plan | StarkGen",
+                lead + "Every Irish supplier's dynamic plan side by side, worked out on real prices.",
                 "ie/plans/", "../") + body + foot("../") + "</body>\n</html>\n"
     return page.replace("{NAV}", ie_nav("plans/", "../"))
 
 def fixed_vs_dynamic_page():
-    r = json.loads((Path(__file__).resolve().parent / "fixed_vs_dynamic.json").read_text())
+    jf = Path(__file__).resolve().parent / "fixed_vs_dynamic.json"
+    if YEAR:
+        jf.write_text(json.dumps(P.fixed_vs_dynamic(YEAR, data["plans"], VAT, data["cap_c_kwh"], PSO_YEAR), indent=1))
+    r = json.loads(jf.read_text())
+    frm, to = (_dt.date.fromisoformat(r.pop("_from", "2025-12-14")), _dt.date.fromisoformat(r.pop("_to", "2026-12-13")))
+    span = f"{frm.day} {frm.strftime('%B %Y')} to {to.day} {to.strftime('%B %Y')}"
     fmt = lambda v: f"€{v:,.0f}"
     names = {"typical": "Typical home, 4,200 kWh a year", "ev": "With an electric car, 6,700 kWh", "heatpump": "With a heat pump, 8,200 kWh"}
     rows, best = [], {}
@@ -252,7 +314,7 @@ def fixed_vs_dynamic_page():
     body = f"""
   <main id="main" class="page narrow">
     <h1 class="page-title">Fixed rate or dynamic electricity in Ireland: which is cheaper?</h1>
-    <p class="lede">We ran three typical Irish homes through every half hour of the last 12 months of real market prices. Here's what each would have paid.</p>
+    <p class="lede">We ran three typical Irish homes through every half hour of the last 12 months of real market prices. Here's what each would have paid. Updated {UPDATED_LONG}.</p>
 
     <div class="card fvd-answer">
       <h2>The short answer</h2>
@@ -268,7 +330,7 @@ def fixed_vs_dynamic_page():
         </tbody>
       </table>
     </div>
-    <p class="fine">Real day-ahead prices from 14 December 2025 to 13 December 2026, urban standing charges, 9% VAT and the PSO levy. Each home moves 15% of its use to the cheapest hours (25% with a car, which charges overnight). The standard rate is the Irish average 24-hour rate in November 2026; the discount is Electric Ireland's advertised new-customer rate. Both use a €262 standing charge as an example. Dynamic plan rates checked {checked_long()}.</p>
+    <p class="fine">Real day-ahead prices from {span}, urban standing charges, 9% VAT and the PSO levy. Each home moves 15% of its use to the cheapest hours (25% with a car, which charges overnight). The standard rate is the Irish average 24-hour rate in November 2026; the discount is Electric Ireland's advertised new-customer rate. Both use a €262 standing charge as an example. Dynamic plan rates checked {checked_long()}.</p>
 
     <h2 class="sub">Your home will be different</h2>
     <p>When you use electricity matters more than how much. <a href="calculator.html">Put in your own rates or your smart meter file</a> to get your answer, or see <a href="ev.html">what charging your car would cost</a> on each plan.</p>
@@ -281,9 +343,77 @@ def fixed_vs_dynamic_page():
   </main>
 """
     page = head("Fixed rate or dynamic electricity in Ireland: which is cheaper? (2026) | StarkGen",
-                f"Fixed-price electricity plans have almost gone in Ireland. We compared standard, 12-month discount and dynamic plans on a year of real prices: dynamic saved a typical home about {fmt(save_std)}.",
+                f"Updated {UPDATED}: fixed-price electricity plans have almost gone in Ireland. We compared standard, 12-month discount and dynamic plans on a year of real prices: dynamic saved a typical home about {fmt(save_std)}.",
                 "ie/fixed-vs-dynamic.html", "", ld) + body + foot("") + "</body>\n</html>\n"
     return page.replace("{NAV}", ie_nav("calculator.html", ""))
+
+def prepaypower_page():
+    pp = next(q for q in data["plans"] if q["id"] == "prepaypower")
+    a = AVG.get("prepaypower")
+    service = pp["service_ex_vat_day"] * VAT
+    yr = None
+    if YEAR:
+        yr = round(P.yearly(YEAR, P.plan_unit_fn(pp, VAT, data["cap_c_kwh"]), service * 365, PSO_YEAR, 4200))
+    rates = (f"<b>{c1(a['night'])}</b> at night, <b>{c1(a['day'])}</b> by day and <b>{c1(a['peak'])}</b> at peak (5pm to 7pm)" if a
+             else "a base rate plus the half-hourly market price")
+    cost = (f"<p>For a typical home using 4,200 kWh a year, that works out at about <b>€{yr:,}</b> a year, including the service charge and PSO levy, worked out on every half hour of the last 12 months. PrepayPower doesn't publish a standing charge for this plan, so add that if your top-up screen shows one.</p>" if yr else "")
+    qa = [
+        ("What is PrepayPower?", "PrepayPower is an Irish pay-as-you-go electricity and gas supplier. Instead of getting a bill, you top up credit in advance and your meter uses it up as you go. It's run by Yuno Ltd, the same Irish company behind the bill-pay supplier Yuno Energy."),
+        ("How do I top up PrepayPower?", "In the PrepayPower app, online on its website, or in any shop with a Payzone terminal. You can also set up automatic top-ups in the app so your balance never runs low."),
+        ("What happens if my PrepayPower credit runs out?", "Your power is cut off until you top up. If you can't top up straight away, you can turn on Emergency Credit, a €20 advance that's paid back from your next top-ups."),
+        ("How much does PrepayPower cost?", (avg_sentence(pp) + " " if a else "") + f"On top of that comes a service charge of {service*100:.2f}c a day and the PSO levy."),
+        ("Is PrepayPower more expensive than a bill-pay plan?", "Its unit prices are usually a little higher than the cheapest bill-pay plans, and you pay a daily service charge. The trade-off is no bills and full control of your spending. Use our calculator to compare it with your plan."),
+        ("Is there a contract?", "PrepayPower's sign-up page lists a 12-month contract. Check the terms when you switch."),
+    ]
+    faq_html = "\n".join(f"      <h3>{esc(q)}</h3>\n      <p>{esc(x)}</p>" for q, x in qa)
+    ld = [{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": x}} for q, x in qa]},
+          {"@context": "https://schema.org", "@type": "Article", "headline": "What is PrepayPower? How it works and what it costs",
+           "dateModified": TODAY.isoformat(), "author": {"@type": "Organization", "name": "StarkGen"}}]
+    body = f"""
+  <main id="main" class="page narrow">
+    <p class="crumbs"><a href="plans/">Suppliers</a> / <a href="plans/prepaypower.html">PrepayPower</a> / What is it</p>
+    <h1 class="page-title">What is PrepayPower? How it works and what it costs</h1>
+    <p class="lede">The short version, plus what its prices have actually been lately. Updated {UPDATED_LONG}.</p>
+
+    <div class="card fvd-answer">
+      <h2>In one minute</h2>
+      <p>PrepayPower is Ireland's biggest pay-as-you-go energy supplier. You top up credit first, then use it. No bills, no direct debit, and the app shows your balance through the day. If your credit runs out, the power goes off until you top up, with a €20 emergency credit to tide you over.</p>
+    </div>
+
+    <h2 class="sub">How it works</h2>
+    <ol class="steps">
+      <li><b>Sign up</b> by phone or online with your MPRN, the 11-digit number on an electricity bill. PrepayPower sets up your meter.</li>
+      <li><b>Top up</b> any amount in the app, online, or at a Payzone shop. You can turn on automatic top-ups.</li>
+      <li><b>Use your credit.</b> The app shows your balance and your daily and weekly use, so you can see where the money goes.</li>
+      <li><b>Low on credit?</b> Turn on Emergency Credit, a €20 advance paid back from your next top-ups.</li>
+    </ol>
+
+    <h2 class="sub">What it costs right now</h2>
+    <p>On its Smart Dynamic plan, the price changes every half hour with the market. Over the last 30 days it cost on average {rates}, including VAT. Plus a service charge of {service*100:.2f}c a day.</p>
+    {cost}
+    <p><a class="btn btn-primary" href="plans/prepaypower.html">See PrepayPower's price right now</a></p>
+
+    <h2 class="sub">Good to know</h2>
+    <ul class="pros">
+      <li><b>Good for:</b> renters, shared houses, anyone who wants to avoid bills or keep spending in check.</li>
+      <li><b>Watch out for:</b> the daily service charge, and slightly higher unit prices than the cheapest bill-pay plans.</li>
+      <li><b>Save on it:</b> run the washing machine, dishwasher and car charger at night, when the price is lowest.</li>
+    </ul>
+    <p>Want to know if bill-pay would be cheaper for you? <a href="calculator.html">Compare plans with your own usage</a>, or look at <a href="plans/yuno.html">Yuno Energy</a>, its bill-pay sister company.</p>
+
+    <section class="plan-faq" aria-labelledby="faq-h">
+      <h2 id="faq-h" class="sub">Common questions</h2>
+{faq_html}
+    </section>
+    <p class="fine">Sources: PrepayPower's website, terms and app pages; prices from the SEMOpx day-ahead market. An estimate, not financial advice.</p>
+  </main>
+"""
+    desc = (f"Updated {UPDATED}: PrepayPower is Ireland's pay-as-you-go energy supplier. How top-ups and emergency credit work, and what it cost lately: {avg_short('prepaypower')} on average."
+            if a else "PrepayPower is Ireland's pay-as-you-go energy supplier. How top-ups and emergency credit work, and what it costs.")
+    page = head("What is PrepayPower? How it works and what it costs (2026) | StarkGen", desc,
+                "ie/what-is-prepaypower.html", "", ld) + body + foot("") + "</body>\n</html>\n"
+    return page.replace("{NAV}", ie_nav("plans/", ""))
 
 def update_nav(path, current, prefix=""):
     s = path.read_text()
@@ -301,6 +431,7 @@ if __name__ == "__main__":
     for p in data["plans"]:
         (out / f"{p['id']}.html").write_text(plan_page(p))
     (IE / "fixed-vs-dynamic.html").write_text(fixed_vs_dynamic_page())
+    (IE / "what-is-prepaypower.html").write_text(prepaypower_page())
     for f, cur in [("index.html", "index.html"), ("calculator.html", "calculator.html"), ("news.html", "news.html"), ("about.html", "about.html"), ("ev.html", "ev.html")]:
         if (IE / f).exists():
             update_nav(IE / f, cur)
@@ -308,5 +439,5 @@ if __name__ == "__main__":
     import build_uk
     uk_urls = build_uk.build()
     sitemap(["", "ie/", "ie/calculator.html", "ie/plans/", *[f"ie/plans/{p['id']}.html" for p in data["plans"]],
-             "ie/ev.html", "ie/fixed-vs-dynamic.html", "ie/news.html", "ie/about.html", *uk_urls])
+             "ie/ev.html", "ie/fixed-vs-dynamic.html", "ie/what-is-prepaypower.html", "ie/news.html", "ie/about.html", *uk_urls])
     print("built", len(data["plans"]) + 1, "supplier pages and sitemap.xml")

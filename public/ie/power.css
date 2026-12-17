@@ -187,3 +187,12 @@
 .fvd-table td { font-weight: var(--fw-medium); }
 .fvd-table td span { display: block; font-size: 12.5px; font-weight: var(--fw-regular); color: var(--ink-tertiary); }
 .fvd-table th:nth-child(3), .fvd-table td:nth-child(3) { text-align: right !important; }
+.avg-card { border: 1px solid var(--hairline, #E6E6EE); border-radius: 16px; padding: 22px 24px; margin: 4px 0 20px; background: var(--bg-subtle, #F7F7FA); }
+.avg-card h2 { margin: 0 0 14px; font-size: 17px; }
+.avg-tiles { display: flex; flex-wrap: wrap; gap: 12px; }
+.avg-tiles div { flex: 1 1 120px; background: #fff; border: 1px solid var(--hairline, #E6E6EE); border-radius: 12px; padding: 12px 16px; }
+.avg-tiles span { display: block; font-size: 13px; color: var(--ink-secondary, #52525E); }
+.avg-tiles b { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+.avg-card .fine { margin: 12px 0 0; }
+.steps { padding-left: 1.3em; } .steps li { margin: 0 0 10px; }
+.pros { padding-left: 1.2em; } .pros li { margin: 0 0 8px; }
