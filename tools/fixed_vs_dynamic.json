@@ -13,8 +13,8 @@
   "kwh": 6700,
   "dynamic": {
    "Electric Ireland": 2276,
-   "Bord G\u00e1is Energy": 2704,
-   "Energia": 2463
+   "Bord G\u00e1is Energy": 2703,
+   "Energia": 2464
   },
   "standard_42_4": 3109,
   "discount_28_49": 2178
@@ -24,11 +24,11 @@
   "dynamic": {
    "Electric Ireland": 3048,
    "Bord G\u00e1is Energy": 3355,
-   "Energia": 3244
+   "Energia": 3245
   },
   "standard_42_4": 3745,
   "discount_28_49": 2605
  },
- "_from": "2025-12-23",
- "_to": "2026-12-22"
+ "_from": "2025-12-24",
+ "_to": "2026-12-23"
 }
