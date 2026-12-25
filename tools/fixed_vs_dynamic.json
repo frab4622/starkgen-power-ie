@@ -14,7 +14,7 @@
   "dynamic": {
    "Electric Ireland": 2276,
    "Bord G\u00e1is Energy": 2703,
-   "Energia": 2464
+   "Energia": 2463
   },
   "standard_42_4": 3109,
   "discount_28_49": 2178
@@ -29,6 +29,6 @@
   "standard_42_4": 3745,
   "discount_28_49": 2605
  },
- "_from": "2025-12-24",
- "_to": "2026-12-23"
+ "_from": "2025-12-25",
+ "_to": "2026-12-24"
 }
