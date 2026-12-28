@@ -196,3 +196,18 @@
 .avg-card .fine { margin: 12px 0 0; }
 .steps { padding-left: 1.3em; } .steps li { margin: 0 0 10px; }
 .pros { padding-left: 1.2em; } .pros li { margin: 0 0 8px; }
+.up-top { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 8px 0 12px; }
+.up-top .card { margin: 0; padding: 22px 24px; }
+.up-top h2 { margin: 0 0 6px; font-size: 16px; }
+.up-top p { margin: 0; font-size: 15px; }
+.up-top .up-big { font-size: 44px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; color: var(--ink-primary); }
+.up-top label { display: block; font-size: 14px; color: var(--ink-secondary); margin-bottom: 6px; }
+.up-top input { width: 100%; box-sizing: border-box; font: inherit; font-size: 18px; padding: 9px 12px; border: 1px solid #8A8A96; border-radius: 10px; margin-bottom: 8px; background: #fff; color: var(--ink-primary); }
+.up-table { min-width: 720px; }
+.up-table thead th:nth-child(2), .up-table td.up-bar { text-align: left; }
+.up-table th:nth-child(n+3), .up-table td:nth-child(n+3), .up-smart th:nth-child(n+2), .up-smart td:nth-child(n+2) { text-align: right; }
+.up-bar { width: 26%; } .up-bar b { font-weight: 600; }
+.up-bar i { display: block; height: 6px; border-radius: 3px; background: var(--mid-fill); margin-top: 6px; }
+.up-table tbody tr:first-child .up-bar i { background: var(--good-fill); }
+.up-chart { padding: 20px; overflow-x: auto; } .up-chart svg { display: block; width: 100%; min-width: 520px; height: auto; font-family: inherit; }
+@media (max-width: 800px) { .up-top { grid-template-columns: 1fr; } .up-table { min-width: 580px; } }

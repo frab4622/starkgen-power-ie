@@ -40,6 +40,12 @@ def avg_sentence(p):
     parts = f"{c1(a['all'])} per kWh" if flat else f"{c1(a['night'])} at night, {c1(a['day'])} by day and {c1(a['peak'])} at peak"
     return f"Over the last 30 days, {p['supplier']}'s dynamic plan cost on average {parts}, including VAT and the market price."
 
+UR = json.loads((IE / "unit-rates.json").read_text())
+_ud = _dt.date.fromisoformat(UR["checked"])
+UR_DATE = f"{_ud.day} {_ud.strftime('%B %Y')}"; UR_SHORT = f"{_ud.day} {_ud.strftime('%b')}"
+UNIT = {u["id"]: u for u in UR["suppliers"] if u["id"]}
+def bill(u, kwh=4200): return u["offer"] * kwh / 100 + u["standing"] + u.get("prepay", 0) + PSO_YEAR
+
 def checked_long():
     from datetime import date
     d = date.fromisoformat(data["checked"])
@@ -71,14 +77,14 @@ def faq(p):
     sup = p["supplier"]
     return [
         (f"What is {sup}?", ABOUT.get(p["id"], f"{sup} is an Irish electricity supplier.") + f" Its {p['plan']} plan is a dynamic tariff: the price changes every half hour with the wholesale market."),
-        (f"What are {sup}'s rates?", rates_sentence(p) + " " + avg_sentence(p) + f" Rates checked {checked_long()}."),
+        (f"What are {sup}'s rates?", normal_sentence(p) + rates_sentence(p) + " " + avg_sentence(p) + f" Rates checked {checked_long()}."),
         (f"Is {sup}'s dynamic plan cheaper than a fixed rate?", "It depends on when you use electricity. Homes that can run the dishwasher, washing machine or car charger at night or on windy days save most. Use the calculator on this page with your own usage or smart meter file to see your answer."),
         ("How much does it cost to charge an electric car on it?", "Charging overnight in the cheapest half hours is usually the cheapest way. Our EV charging calculator works it out for your car and mileage on every plan."),
     ]
 
 # ---- shared navigation for Ireland pages (href relative to /ie/) ------------
 IE_NAV = [("index.html", "Today"), ("calculator.html", "Compare plans"), ("plans/", "Suppliers"),
-          ("ev.html", "EV charging"), ("news.html", "Energy news"), ("about.html", "About")]
+          ("electricity-unit-price.html", "Unit prices"), ("ev.html", "EV charging"), ("news.html", "Energy news")]
 
 def ie_nav(current, prefix):
     out = []
@@ -125,7 +131,7 @@ def foot(prefix):
     <div class="footer-inner">
       <p class="footer-name">StarkGen</p>
       <p>A free, not-for-profit project. Prices are day-ahead market results from SEMOpx; supplier rates are from their published price lists. Estimates only, not financial advice.</p>
-      <nav aria-label="More"><a href="{prefix}about.html#terms">Terms</a><a href="{prefix}about.html#privacy">Privacy</a><a href="{prefix}plans/">Suppliers</a></nav>
+      <nav aria-label="More"><a href="{prefix}about.html#terms">Terms</a><a href="{prefix}about.html#privacy">Privacy</a><a href="{prefix}about.html">About</a><a href="{prefix}electricity-unit-price.html">Electricity unit prices</a><a href="{prefix}plans/">Suppliers</a></nav>
     </div>
   </footer>
 """
@@ -159,11 +165,34 @@ def avg_card(p):
     cells = ([("Average, any time", a["all"])] if flat else [("Night", a["night"]), ("Day", a["day"]), ("Peak, 5–7pm", a["peak"])])
     tiles = "".join(f'<div><span>{k}</span><b>{c1(v)}</b></div>' for k, v in cells)
     return f"""    <section class="avg-card" aria-labelledby="avg-h">
-      <h2 id="avg-h">What you actually paid per kWh, last 30 days</h2>
+      <h2 id="avg-h">The dynamic plan: average price per kWh, last 30 days</h2>
       <div class="avg-tiles">{tiles}</div>
       <p class="fine">Average of every half hour, market price included, incl. VAT. Updated {UPDATED_LONG}.</p>
     </section>
 """
+
+def normal_card(p):
+    u = UNIT.get(p["id"])
+    if not u: return ""
+    tiles = [("New customers" if u["off"] else "24-hour rate", f"{u['offer']:.2f}c")]
+    if u["standard"]: tiles.append(("Standard rate, no discount", f"{u['standard']:.2f}c"))
+    tiles.append(("Standing charge, a year", f"€{u['standing']:.2f}"))
+    t = "".join(f"<div><span>{k}</span><b>{v}</b></div>" for k, v in tiles)
+    pre = f" PrepayPower also adds a prepayment charge of €{u['prepay']:.2f} a year." if u.get("prepay") else ""
+    off = f" The new-customer price is {u['off']}% off for 12 months." if u["off"] else ""
+    return f"""    <section class="avg-card" aria-labelledby="norm-h">
+      <h2 id="norm-h">{esc(p['supplier'])} price per kWh on a normal 24-hour plan</h2>
+      <div class="avg-tiles">{t}</div>
+      <p class="fine">Urban meter, incl. VAT, checked {UR_DATE}.{off}{pre} <a href="../electricity-unit-price.html">Compare every supplier's unit price</a>.</p>
+    </section>
+"""
+
+def normal_sentence(p):
+    u = UNIT.get(p["id"])
+    if not u: return ""
+    x = f"On a normal 24-hour plan, {p['supplier']} charges {u['offer']:.2f}c per kWh"
+    if u["off"]: x += f" for new customers ({u['off']}% off for 12 months) and {u['standard']:.2f}c at the standard rate"
+    return x + f", with a standing charge of €{u['standing']:.2f} a year, including VAT. "
 
 def explainer_link(p):
     return ('    <p><a href="../what-is-prepaypower.html">New to PrepayPower? How it works, top-ups and what it costs</a></p>\n'
@@ -184,13 +213,13 @@ def plan_page(p):
     body = f"""
   <main id="main" class="page">
     <p class="crumbs"><a href="./">Suppliers</a> / {esc(p['supplier'])}</p>
-    <h1 class="page-title">{esc(name)}</h1>
-    <p class="lede">What {esc(p['supplier'])}'s dynamic tariff costs, how its price is built, and whether it would save you money compared with what you pay now. Rates checked {checked_long()}.</p>
-{avg_card(p)}{explainer_link(p)}
+    <h1 class="page-title">{esc(p['supplier'])} electricity rates</h1>
+    <p class="lede">What {esc(p['supplier'])} charges per kWh, on a normal plan and on its dynamic plan, and whether going dynamic would save you money.</p>
+{normal_card(p)}{avg_card(p)}{explainer_link(p)}
 
     <div class="plan-top">
       <section class="pw-card" aria-labelledby="rates-h">
-        <h2 id="rates-h">Rates, including VAT</h2>
+        <h2 id="rates-h">{esc(p['plan'])} rates, including VAT</h2>
         <table class="plan-rates">
 {rates_rows(p)}
         </table>
@@ -249,6 +278,11 @@ def plan_page(p):
     else:
         desc = (f"{p['supplier']} dynamic plan, {MONTH}: {short} incl. VAT, plus the market price. What is it, and would it save you money? Free calculator." if b else f"Updated {UPDATED}: {p['supplier']}'s dynamic plan, what we know so far, and how it compares with every other Irish dynamic tariff.")
         title = f"{p['supplier']} rates {MONTH}: dynamic plan explained | StarkGen"
+    u = UNIT.get(p["id"])
+    if u:
+        title = f"{p['supplier']} electricity rates: {u['offer']:.2f}c per kWh | StarkGen"
+        desc = (f"{p['supplier']} charges {u['offer']:.2f}c per kWh" + (f" for new customers, {u['standard']:.2f}c standard" if u["off"] else "")
+                + (f". Its dynamic plan averaged {c1(a['all'])} over the last 30 days" if a else "") + ". See standing charges and what you'd pay in a year.")
     page = head(title,
                 desc, f"ie/plans/{p['id']}.html", "../", ld) + body + foot("../") + script
     return page.replace("{NAV}", ie_nav("plans/", "../"))
@@ -298,13 +332,13 @@ def fixed_vs_dynamic_page():
     rows, best = [], {}
     for k, v in r.items():
         sup, cost = min(v["dynamic"].items(), key=lambda x: x[1]); best[k] = (sup, cost)
-        rows.append(f'          <tr><th scope="row">{names[k]}</th><td>{fmt(v["standard_42_4"])}</td><td>{fmt(v["discount_28_49"])}</td><td>{fmt(cost)}<span>{esc(sup)}</span></td></tr>')
+        rows.append(f'          <tr><th scope="row">{names[k]}</th><td>{fmt(v["standard_42_4"])}</td><td>{fmt(v["discount"])}</td><td>{fmt(cost)}<span>{esc(sup)}</span></td></tr>')
     t = r["typical"]; e = r["ev"]
-    save_std = t["standard_42_4"] - best["typical"][1]; gap_disc = best["typical"][1] - t["discount_28_49"]
+    save_std = t["standard_42_4"] - best["typical"][1]; gap_disc = best["typical"][1] - t["discount"]
     ev_save = e["standard_42_4"] - best["ev"][1]
     qa = [
         ("Can you still get a fixed-rate electricity plan in Ireland?", "Hardly. Most suppliers withdrew fixed-price plans by early 2026 and moved to variable, smart and dynamic tariffs. What's still sold as 'fixed term' usually fixes the contract length and discount, not the price itself."),
-        ("Is dynamic electricity cheaper than a fixed or standard rate?", f"Against a standard rate, yes for most homes: over the last 12 months a typical home would have saved about {fmt(save_std)} on the cheapest dynamic plan. But a 12-month new-customer discount at around 28.5c per kWh was cheaper still, by about {fmt(gap_disc)} a year."),
+        ("Is dynamic electricity cheaper than a fixed or standard rate?", f"Against a standard rate, yes for most homes: over the last 12 months a typical home would have saved about {fmt(save_std)} on the cheapest dynamic plan. But a 12-month new-customer discount at 31.5c per kWh was cheaper still, by about {fmt(gap_disc)} a year."),
         ("Who should choose a dynamic tariff?", f"Homes that can move use to the night or to windy days, above all with an electric car: an EV home would have saved about {fmt(ev_save)} a year compared with a standard rate."),
         ("Who should stay on a fixed-term discount plan?", "Homes that use most of their electricity in the evening and can't shift it, and anyone who wants a predictable bill. Check when your discount ends: after that you move to the standard rate."),
     ]
@@ -318,19 +352,19 @@ def fixed_vs_dynamic_page():
 
     <div class="card fvd-answer">
       <h2>The short answer</h2>
-      <p>True fixed-price plans have almost disappeared in Ireland. Against a <b>standard rate</b>, a dynamic plan saved a typical home about <b>{fmt(save_std)} a year</b>. But a <b>12-month new-customer discount</b> was cheaper still: {fmt(t["discount_28_49"])} a year against {fmt(best["typical"][1])}. With an electric car, dynamic saved about <b>{fmt(ev_save)}</b> against a standard rate.</p>
+      <p>True fixed-price plans have almost disappeared in Ireland. Against a <b>standard rate</b>, a dynamic plan saved a typical home about <b>{fmt(save_std)} a year</b>. But a <b>12-month new-customer discount</b> was cheaper still: {fmt(t["discount"])} a year against {fmt(best["typical"][1])}. With an electric car, dynamic saved about <b>{fmt(ev_save)}</b> against a standard rate.</p>
     </div>
 
     <h2 class="sub">What three homes would have paid in a year</h2>
     <div class="card plan-table-wrap">
       <table class="cmp-table fvd-table">
-        <thead><tr><th scope="col">Home</th><th scope="col">Standard rate (42.4c)</th><th scope="col">12-month discount (28.49c)</th><th scope="col">Cheapest dynamic plan</th></tr></thead>
+        <thead><tr><th scope="col">Home</th><th scope="col">Standard rate (42.4c)</th><th scope="col">12-month discount (31.50c)</th><th scope="col">Cheapest dynamic plan</th></tr></thead>
         <tbody>
 {chr(10).join(rows)}
         </tbody>
       </table>
     </div>
-    <p class="fine">Real day-ahead prices from {span}, urban standing charges, 9% VAT and the PSO levy. Each home moves 15% of its use to the cheapest hours (25% with a car, which charges overnight). The standard rate is the Irish average 24-hour rate in November 2026; the discount is Electric Ireland's advertised new-customer rate. Both use a €262 standing charge as an example. Dynamic plan rates checked {checked_long()}.</p>
+    <p class="fine">Real day-ahead prices from {span}, urban standing charges, 9% VAT and the PSO levy. Each home moves 15% of its use to the cheapest hours (25% with a car, which charges overnight). The standard rate is the Irish average 24-hour rate in November 2026; the discount is SSE Airtricity's 30% new-customer offer, the cheapest we found on {UR_DATE}, with its €279.99 standing charge. The standard rate uses a €262 standing charge as an example. Dynamic plan rates checked {checked_long()}.</p>
 
     <h2 class="sub">Your home will be different</h2>
     <p>When you use electricity matters more than how much. <a href="calculator.html">Put in your own rates or your smart meter file</a> to get your answer, or see <a href="ev.html">what charging your car would cost</a> on each plan.</p>
@@ -339,7 +373,7 @@ def fixed_vs_dynamic_page():
       <h2 id="faq-h" class="sub">Common questions</h2>
 {faq_html}
     </section>
-    <p class="fine">Sources: <a href="https://selectra.ie/energy/guides/prices/fixed-rate-electricity-plans" target="_blank" rel="noopener">Selectra</a> (fixed plans withdrawn), <a href="https://www.electricireland.ie/switch" target="_blank" rel="noopener">Electric Ireland</a> (new-customer rate), supplier price lists on our <a href="plans/">suppliers page</a>. An estimate, not financial advice.</p>
+    <p class="fine">Sources: <a href="https://selectra.ie/energy/guides/prices/fixed-rate-electricity-plans" target="_blank" rel="noopener">Selectra</a> (fixed plans withdrawn), our <a href="electricity-unit-price.html">unit price table</a> (new-customer rate), supplier price lists on our <a href="plans/">suppliers page</a>. An estimate, not financial advice.</p>
   </main>
 """
     page = head("Fixed rate or dynamic electricity in Ireland: which is cheaper? (2026) | StarkGen",
@@ -356,12 +390,12 @@ def prepaypower_page():
         yr = round(P.yearly(YEAR, P.plan_unit_fn(pp, VAT, data["cap_c_kwh"]), service * 365, PSO_YEAR, 4200))
     rates = (f"<b>{c1(a['night'])}</b> at night, <b>{c1(a['day'])}</b> by day and <b>{c1(a['peak'])}</b> at peak (5pm to 7pm)" if a
              else "a base rate plus the half-hourly market price")
-    cost = (f"<p>For a typical home using 4,200 kWh a year, that works out at about <b>€{yr:,}</b> a year, including the service charge and PSO levy, worked out on every half hour of the last 12 months. PrepayPower doesn't publish a standing charge for this plan, so add that if your top-up screen shows one.</p>" if yr else "")
+    cost = (f"<p>For a typical home using 4,200 kWh a year, that works out at about <b>€{yr:,}</b> a year, including the service charge and PSO levy, worked out on every half hour of the last 12 months. We couldn't find a published standing charge for this plan, so it isn't included and the real total will be higher.</p>" if yr else "")
     qa = [
         ("What is PrepayPower?", "PrepayPower is an Irish pay-as-you-go electricity and gas supplier. Instead of getting a bill, you top up credit in advance and your meter uses it up as you go. It's run by Yuno Ltd, the same Irish company behind the bill-pay supplier Yuno Energy."),
         ("How do I top up PrepayPower?", "In the PrepayPower app, online on its website, or in any shop with a Payzone terminal. You can also set up automatic top-ups in the app so your balance never runs low."),
         ("What happens if my PrepayPower credit runs out?", "Your power is cut off until you top up. If you can't top up straight away, you can turn on Emergency Credit, a €20 advance that's paid back from your next top-ups."),
-        ("How much does PrepayPower cost?", (avg_sentence(pp) + " " if a else "") + f"On top of that comes a service charge of {service*100:.2f}c a day and the PSO levy."),
+        ("How much does PrepayPower cost?", normal_sentence(pp) + (avg_sentence(pp) + " " if a else "") + f"On top of that comes a service charge of {service*100:.2f}c a day and the PSO levy."),
         ("Is PrepayPower more expensive than a bill-pay plan?", "Its unit prices are usually a little higher than the cheapest bill-pay plans, and you pay a daily service charge. The trade-off is no bills and full control of your spending. Use our calculator to compare it with your plan."),
         ("Is there a contract?", "PrepayPower's sign-up page lists a 12-month contract. Check the terms when you switch."),
     ]
@@ -390,6 +424,7 @@ def prepaypower_page():
     </ol>
 
     <h2 class="sub">What it costs right now</h2>
+    <p>On its normal 24-hour plan, PrepayPower charges <b>{UNIT["prepaypower"]["offer"]:.2f}c per kWh</b>, plus a standing charge of €{UNIT["prepaypower"]["standing"]:.2f} and a prepayment charge of €{UNIT["prepaypower"]["prepay"]:.2f} a year. For 4,200 kWh that's about <b>€{bill(UNIT["prepaypower"]):,.0f}</b> a year (checked {UR_DATE}). <a href="electricity-unit-price.html">See how that compares with every supplier</a>.</p>
     <p>On its Smart Dynamic plan, the price changes every half hour with the market. Over the last 30 days it cost on average {rates}, including VAT. Plus a service charge of {service*100:.2f}c a day.</p>
     {cost}
     <p><a class="btn btn-primary" href="plans/prepaypower.html">See PrepayPower's price right now</a></p>
@@ -415,6 +450,139 @@ def prepaypower_page():
                 "ie/what-is-prepaypower.html", "", ld) + body + foot("") + "</body>\n</html>\n"
     return page.replace("{NAV}", ie_nav("plans/", ""))
 
+def hour_chart():
+    """Average market price for each hour of the day, last 30 days: (svg, cheapest hour, priciest hour)."""
+    by = {}
+    for slots in LAST30.values():
+        for i, m, _ in slots: by.setdefault(i // 2, []).append(m * VAT)
+    v = [sum(by[h]) / len(by[h]) for h in range(24)]
+    lo, hi = v.index(min(v)), v.index(max(v)); top = max(v); rank = sorted(v)
+    bars = []
+    for h, x in enumerate(v):
+        bh = 170 * x / top; col = "#34A853" if x <= rank[7] else "#F08A5D" if x >= rank[16] else "#B9B0F5"
+        bars.append(f'<rect x="{14 + h * 29}" y="{200 - bh:.1f}" width="23" height="{bh:.1f}" rx="4" fill="{col}"/>')
+        if h in (lo, hi): bars.append(f'<text x="{25.5 + h * 29}" y="{(192 if h == hi else 176) - bh:.1f}" text-anchor="middle" font-size="14" font-weight="600" fill="#121215">{x:.1f}c</text>')
+        if h % 3 == 0: bars.append(f'<text x="{25.5 + h * 29}" y="220" text-anchor="middle" font-size="13" fill="#52525E">{h:02d}:00</text>')
+    svg = (f'<svg viewBox="0 0 720 228" role="img" aria-label="Average wholesale price by hour. Cheapest at {lo:02d}:00, {v[lo]:.1f} cent. Most expensive at {hi:02d}:00, {v[hi]:.1f} cent.">' + "".join(bars) + "</svg>")
+    return svg, lo, hi, v
+
+def unit_price_page():
+    us = UR["suppliers"]; low = us[0]
+    std = [u["standard"] for u in us if u["standard"]]; avg_std = sum(std) / len(std); top = max(std)
+    scale = 50
+    rows = []
+    for u in us:
+        nm = f'<a href="plans/{u["id"]}.html">{esc(u["supplier"])}</a>' if u["id"] else esc(u["supplier"])
+        sub = f"{u['off']}% off for 12 months" if u["off"] else "Pay as you go" if u.get("prepay") else "No unit discount found"
+        s_txt = f"{u['standard']:.2f}c" if u["standard"] else "Not found"
+        rows.append(f'          <tr><th scope="row">{nm}<span>{sub}</span></th><td class="up-bar"><b>{u["offer"]:.2f}c</b><i style="width:{u["offer"] / scale * 100:.0f}%"></i></td><td>{s_txt}</td><td>€{u["standing"]:.0f}{" + €%.0f" % u["prepay"] if u.get("prepay") else ""}</td><td>€{bill(u):,.0f}</td></tr>')
+    smart = "\n".join(f'          <tr><th scope="row">{esc(u["supplier"])}</th><td>{u["night"]:.2f}c</td><td>{u["day"]:.2f}c</td><td>{u["peak"]:.2f}c</td></tr>'
+                      for u in sorted((u for u in us if u.get("night")), key=lambda u: u["night"]))
+    uses = [("Boiling a full kettle", .17), ("Washing machine, 40°C", .8), ("Dishwasher", 1.1), ("Electric oven, 1 hour", 2), ("Tumble dryer", 3), ("Electric shower, 10 minutes", 1.5)]
+    use_rows = "\n".join(f'          <tr><th scope="row">{n}</th><td>{k:g} kWh</td><td>{k * low["offer"] / 100:.2f}</td><td>{k * top / 100:.2f}</td></tr>' for n, k in uses).replace("<td>0.", "<td>€0.").replace("<td>1.", "<td>€1.")
+    use_rows = re.sub(r"<td>€([\d.]+) kWh", r"<td>\1 kWh", use_rows)
+    chg = "\n".join(f"      <li><b>{esc(d)}, {esc(n)}:</b> {esc(t)}</li>" for d, n, t in UR["changes"])
+    chart = ""
+    if YEAR:
+        svg, lo, hi, v = hour_chart()
+        chart = f"""
+    <h2 class="sub">The cheapest hours to use electricity</h2>
+    <p>This is what electricity cost on the Irish wholesale market at each hour, on average over the last 30 days. It was cheapest around <b>{lo:02d}:00</b> and most expensive around <b>{hi:02d}:00</b>, {v[hi] / v[lo]:.1f} times the price. On a normal 24-hour plan you pay the same at any hour. On a <a href="plans/">dynamic plan</a> your price follows this shape.</p>
+    <div class="card up-chart">{svg}</div>
+    <p class="fine">Market price only, incl. VAT, before the supplier's own charge. Updated {UPDATED_LONG} from day-ahead auction results. <a href="./">See today's prices, every half hour</a>.</p>"""
+    qa = [
+        ("What is the unit price of electricity in Ireland?", f"Between {low['offer']:.2f}c and {top:.2f}c per kWh including VAT on a 24-hour urban meter, checked {UR_DATE}. The lowest is a 12-month offer for new customers. Standard rates without a discount average {avg_std:.1f}c."),
+        ("What is a unit of electricity?", "One unit is one kilowatt-hour (kWh): the energy a 1,000-watt appliance uses in an hour. Your bill multiplies the units you used by your unit price, then adds the standing charge and the PSO levy."),
+        ("Which supplier has the cheapest unit price?", f"{low['supplier']}, at {low['offer']:.2f}c per kWh for new customers. Its rate goes to {low['standard']:.2f}c when the discount ends, so note the date and switch or ask for a new deal."),
+        ("What is the cheapest pay-as-you-go electricity?", f"Of the two we compared, PrepayPower is cheaper: {UNIT['prepaypower']['offer']:.2f}c per kWh, about €{bill(UNIT['prepaypower']):,.0f} a year for 4,200 kWh. Pinergy comes to about €{bill(next(u for u in us if u['supplier'] == 'Pinergy')):,.0f}. Both cost more than the best bill-pay offers."),
+        ("Why does my bill show a different price?", "Bills often show rates before VAT. Add 9% to compare them with the prices here. Your discount may also have ended, or you may be on a day, night and peak plan."),
+    ]
+    faq_html = "\n".join(f"      <h3>{esc(q)}</h3>\n      <p>{esc(x)}</p>" for q, x in qa)
+    ld = [{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": x}} for q, x in qa]},
+          {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+              {"@type": "ListItem", "position": 1, "name": "Ireland", "item": "https://starkgen.app/ie/"},
+              {"@type": "ListItem", "position": 2, "name": "Electricity unit prices", "item": "https://starkgen.app/ie/electricity-unit-price"}]}]
+    body = f"""
+  <main id="main" class="page">
+    <h1 class="page-title">Electricity unit price in Ireland</h1>
+    <p class="lede">What one kWh costs with every main supplier, including VAT. Rates checked {UR_DATE}.</p>
+
+    <div class="up-top">
+      <div class="card fvd-answer"><h2>Cheapest offer</h2><p class="up-big">{low['offer']:.2f}c</p><p>per kWh, {esc(low['supplier'])}, new customers, for 12 months</p></div>
+      <div class="card"><h2>Average standard rate</h2><p class="up-big">{avg_std:.1f}c</p><p>per kWh once a discount ends, across {len(std)} suppliers</p></div>
+      <div class="card"><h2>What are you paying?</h2>
+        <label for="up-rate">Your unit price, in cent incl. VAT</label>
+        <input id="up-rate" type="number" inputmode="decimal" min="5" max="120" step="0.01" placeholder="e.g. 42.40">
+        <p id="up-out" aria-live="polite">It's on your bill, next to "unit rate".</p></div>
+    </div>
+
+    <h2 class="sub">Price per kWh by supplier</h2>
+    <div class="card plan-table-wrap">
+      <table class="cmp-table up-table">
+        <thead><tr><th scope="col">Supplier</th><th scope="col">Best unit price now</th><th scope="col">Standard rate</th><th scope="col">Standing charge a year</th><th scope="col">Typical year, 4,200 kWh</th></tr></thead>
+        <tbody>
+{chr(10).join(rows)}
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">24-hour urban meter, incl. 9% VAT. The yearly cost includes the standing charge, any prepayment charge and the €{PSO_YEAR:.2f} PSO levy, not welcome credits. Compared on {UR_DATE} using rates that comparison sites verified in October to December 2026. Discounted plans have exit fees. Confirm the price with the supplier before you switch.</p>
+
+    <h2 class="sub">Day, night and peak prices on a smart meter</h2>
+    <div class="card plan-table-wrap">
+      <table class="cmp-table up-smart">
+        <thead><tr><th scope="col">Supplier</th><th scope="col">Night</th><th scope="col">Day</th><th scope="col">Peak, 5pm to 7pm</th></tr></thead>
+        <tbody>
+{smart}
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">Per kWh incl. VAT, from comparison sites dated October and November 2026. All include a new-customer discount.</p>
+{chart}
+
+    <h2 class="sub">What everyday things cost</h2>
+    <div class="card plan-table-wrap">
+      <table class="cmp-table up-smart">
+        <thead><tr><th scope="col">Use</th><th scope="col">Electricity</th><th scope="col">At {low['offer']:.2f}c</th><th scope="col">At {top:.2f}c</th></tr></thead>
+        <tbody>
+{use_rows}
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">Typical figures. Yours depend on the appliance and the programme. Charging a car? <a href="ev.html">Use the EV calculator</a>.</p>
+
+    <h2 class="sub">Recent price changes</h2>
+    <ul class="pros">
+{chg}
+    </ul>
+    <p>Irish homes paid 38.7c per kWh on average in the first half of 2026, the highest in the EU, against an EU average of 28.3c, according to Eurostat.</p>
+
+    <h2 class="sub">Would a dynamic plan beat your unit price?</h2>
+    <p>It depends on when you use electricity. <a href="calculator.html">Compare it with your own plan</a> on a year of real prices, or read <a href="fixed-vs-dynamic.html">fixed or dynamic: which is cheaper</a>.</p>
+
+    <section class="plan-faq" aria-labelledby="faq-h">
+      <h2 id="faq-h" class="sub">Common questions</h2>
+{faq_html}
+    </section>
+    <p class="fine">Sources: rates compiled from <a href="https://www.solarinfo.ie/cheapest-electricity-ireland" target="_blank" rel="noopener">SolarInfo</a>, <a href="https://saveonheat.ie/electricity-cost-per-kwh-ireland/" target="_blank" rel="noopener">SaveOnHeat</a> and <a href="https://selectra.ie/energy/guides/electricity-prices-ireland" target="_blank" rel="noopener">Selectra</a>, not directly from every supplier. EU comparison: Eurostat, reported by <a href="https://www.euronews.com/2026/11/12/eu-household-electricity-and-gas-prices-fell-in-the-first-half-of-2026-who-pays-the-most" target="_blank" rel="noopener">Euronews</a>. Estimates, not financial advice.</p>
+  </main>
+"""
+    script = """  <script>
+    (function () {
+      var LOW = %s, NAME = %s, i = document.getElementById("up-rate"), o = document.getElementById("up-out"), first = o.textContent;
+      i.addEventListener("input", function () {
+        var r = parseFloat(i.value);
+        if (!(r >= 5 && r <= 120)) { o.textContent = first; return; }
+        var d = Math.round((r - LOW) * 42);
+        o.textContent = d > 0 ? "That's about \\u20ac" + d.toLocaleString("en-IE") + " a year more than " + NAME + "'s offer for 4,200 kWh, before standing charges." : "That's as low as the best offer we found.";
+      });
+    })();
+  </script>
+""" % (low["offer"], json.dumps(low["supplier"]))
+    pg = head(f"Electricity unit price Ireland: {low['offer']:.1f}c to {top:.1f}c per kWh | StarkGen",
+              f"The kWh price from {len(us)} Irish suppliers, incl. VAT, checked {UR_SHORT}. Cheapest: {low['supplier']}, {low['offer']:.2f}c. See standing charges, night rates and what you'd pay a year.",
+              "ie/electricity-unit-price.html", "", ld) + body + foot("") + script + "</body>\n</html>\n"
+    return pg.replace("{NAV}", ie_nav("electricity-unit-price.html", ""))
+
 def update_nav(path, current, prefix=""):
     s = path.read_text()
     s = re.sub(r'(<nav class="nav" aria-label="Main">\n).*?(\n\s*</nav>)', lambda m: m.group(1) + ie_nav(current, prefix) + m.group(2), s, count=1, flags=re.S)
@@ -431,6 +599,7 @@ if __name__ == "__main__":
     for p in data["plans"]:
         (out / f"{p['id']}.html").write_text(plan_page(p))
     (IE / "fixed-vs-dynamic.html").write_text(fixed_vs_dynamic_page())
+    (IE / "electricity-unit-price.html").write_text(unit_price_page())
     (IE / "what-is-prepaypower.html").write_text(prepaypower_page())
     for f, cur in [("index.html", "index.html"), ("calculator.html", "calculator.html"), ("news.html", "news.html"), ("about.html", "about.html"), ("ev.html", "ev.html")]:
         if (IE / f).exists():
@@ -438,6 +607,6 @@ if __name__ == "__main__":
     import sys; sys.path.insert(0, str(Path(__file__).resolve().parent))
     import build_uk
     uk_urls = build_uk.build()
-    sitemap(["", "ie/", "ie/calculator.html", "ie/plans/", *[f"ie/plans/{p['id']}.html" for p in data["plans"]],
+    sitemap(["", "ie/", "ie/calculator.html", "ie/electricity-unit-price.html", "ie/plans/", *[f"ie/plans/{p['id']}.html" for p in data["plans"]],
              "ie/ev.html", "ie/fixed-vs-dynamic.html", "ie/what-is-prepaypower.html", "ie/news.html", "ie/about.html", *uk_urls])
     print("built", len(data["plans"]) + 1, "supplier pages and sitemap.xml")

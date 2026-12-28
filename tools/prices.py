@@ -80,6 +80,6 @@ def fixed_vs_dynamic(days, plans, vat, cap, pso):
                for p in plans if p.get("base_ex_vat") and p.get("standing_ex_vat")}
         out[name] = {"kwh": kwh, "dynamic": dyn,
                      "standard_42_4": round(yearly(days, lambda s: [42.4] * len(s), 262, pso, kwh, ev, hp, flex)),
-                     "discount_28_49": round(yearly(days, lambda s: [28.49] * len(s), 262, pso, kwh, ev, hp, flex))}
+                     "discount": round(yearly(days, lambda s: [31.50] * len(s), 279.99, pso, kwh, ev, hp, flex))}
     out["_from"], out["_to"] = str(min(days)), str(max(days))
     return out

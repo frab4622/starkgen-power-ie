@@ -1,0 +1,23 @@
+{
+ "checked": "2026-12-28",
+ "note": "24-hour urban meter, c/kWh and EUR/year incl. 9% VAT. offer = new-customer rate, standard = undiscounted rate (null = supplier doesn't print one). Compiled from solarinfo.ie, saveonheat.ie and selectra.ie; discounts cross-checked against standard rates.",
+ "suppliers": [
+  {"id":"sse","supplier":"SSE Airtricity","offer":31.50,"off":30,"standard":45.00,"standing":279.99,"day":33.81,"night":20.56,"peak":37.88},
+  {"id":"energia","supplier":"Energia","offer":32.19,"off":26,"standard":43.50,"standing":278.27},
+  {"id":"bord-gais","supplier":"Bord Gáis Energy","offer":32.67,"off":28,"standard":45.38,"standing":262.38,"day":34.92,"night":25.77,"peak":42.50},
+  {"id":"electric-ireland","supplier":"Electric Ireland","offer":32.72,"off":14,"standard":38.04,"standing":250.77,"day":38.31,"night":20.13,"peak":40.87},
+  {"id":"prepaypower","supplier":"PrepayPower","offer":37.62,"off":null,"standard":null,"standing":342.69,"prepay":131.29},
+  {"id":"yuno","supplier":"Yuno Energy","offer":39.10,"off":null,"standard":null,"standing":264.73},
+  {"id":null,"supplier":"Flogas","offer":39.60,"off":10,"standard":44.00,"standing":305.68,"day":40.49,"night":29.22,"peak":47.90},
+  {"id":null,"supplier":"Pinergy","offer":41.22,"off":10,"standard":45.80,"standing":283.47,"prepay":163.12},
+  {"id":null,"supplier":"EcoPower","offer":42.20,"off":null,"standard":42.20,"standing":302.37},
+  {"id":null,"supplier":"Community Power","offer":42.73,"off":null,"standard":42.73,"standing":302.01}
+ ],
+ "changes": [
+  ["1 December 2026","Community Power","24-hour rate up from 39.96c to 42.73c"],
+  ["23 October 2026","Yuno Energy","new-customer rate up from 34.85c to 39.10c"],
+  ["12 October 2026","Energia","new-customer rate up from 29.85c to 32.19c"],
+  ["9 October 2026","Bord Gáis Energy","standard rate up from 41.59c to 45.38c"],
+  ["5 October 2026","SSE Airtricity","standard rate up from 41.13c to 45.00c"]
+ ]
+}
