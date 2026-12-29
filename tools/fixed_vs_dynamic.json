@@ -2,9 +2,9 @@
  "typical": {
   "kwh": 4200,
   "dynamic": {
-   "Electric Ireland": 1765,
-   "Bord G\u00e1is Energy": 1906,
-   "Energia": 1846
+   "Electric Ireland": 1764,
+   "Bord G\u00e1is Energy": 1905,
+   "Energia": 1845
   },
   "standard_42_4": 2049,
   "discount": 1610
@@ -12,9 +12,9 @@
  "ev": {
   "kwh": 6700,
   "dynamic": {
-   "Electric Ireland": 2276,
-   "Bord G\u00e1is Energy": 2703,
-   "Energia": 2463
+   "Electric Ireland": 2274,
+   "Bord G\u00e1is Energy": 2701,
+   "Energia": 2461
   },
   "standard_42_4": 3109,
   "discount": 2397
@@ -22,13 +22,13 @@
  "heatpump": {
   "kwh": 8200,
   "dynamic": {
-   "Electric Ireland": 3049,
-   "Bord G\u00e1is Energy": 3355,
-   "Energia": 3245
+   "Electric Ireland": 3047,
+   "Bord G\u00e1is Energy": 3353,
+   "Energia": 3243
   },
   "standard_42_4": 3745,
   "discount": 2870
  },
- "_from": "2025-12-28",
- "_to": "2026-12-27"
+ "_from": "2025-12-29",
+ "_to": "2026-12-28"
 }
