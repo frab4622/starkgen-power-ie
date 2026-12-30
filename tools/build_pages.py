@@ -131,7 +131,7 @@ def foot(prefix):
     <div class="footer-inner">
       <p class="footer-name">StarkGen</p>
       <p>A free, not-for-profit project. Prices are day-ahead market results from SEMOpx; supplier rates are from their published price lists. Estimates only, not financial advice.</p>
-      <nav aria-label="More"><a href="{prefix}about.html#terms">Terms</a><a href="{prefix}about.html#privacy">Privacy</a><a href="{prefix}about.html">About</a><a href="{prefix}electricity-unit-price.html">Electricity unit prices</a><a href="{prefix}plans/">Suppliers</a></nav>
+      <nav aria-label="More"><a href="{prefix}about.html#terms">Terms</a><a href="{prefix}about.html#privacy">Privacy</a><a href="{prefix}about.html">About</a><a href="{prefix}electricity-unit-price.html">Electricity unit prices</a><a href="{prefix}night-rate-times.html">Night rate times</a><a href="{prefix}plans/">Suppliers</a></nav>
     </div>
   </footer>
 """
@@ -195,6 +195,8 @@ def normal_sentence(p):
     return x + f", with a standing charge of €{u['standing']:.2f} a year, including VAT. "
 
 def explainer_link(p):
+    if p["id"] == "electric-ireland":
+        return '    <p><a href="../night-rate-times.html">Electric Ireland night rate times: is it on right now?</a></p>\n'
     return ('    <p><a href="../what-is-prepaypower.html">New to PrepayPower? How it works, top-ups and what it costs</a></p>\n'
             if p["id"] == "prepaypower" else "")
 
@@ -528,6 +530,7 @@ def unit_price_page():
     <p class="fine">24-hour urban meter, incl. 9% VAT. The yearly cost includes the standing charge, any prepayment charge and the €{PSO_YEAR:.2f} PSO levy, not welcome credits. Compared on {UR_DATE} using rates that comparison sites verified in October to December 2026. Discounted plans have exit fees. Confirm the price with the supplier before you switch.</p>
 
     <h2 class="sub">Day, night and peak prices on a smart meter</h2>
+    <p>Not sure when night rate starts? <a href="night-rate-times.html">See night rate times by supplier</a>.</p>
     <div class="card plan-table-wrap">
       <table class="cmp-table up-smart">
         <thead><tr><th scope="col">Supplier</th><th scope="col">Night</th><th scope="col">Day</th><th scope="col">Peak, 5pm to 7pm</th></tr></thead>
@@ -583,6 +586,106 @@ def unit_price_page():
               "ie/electricity-unit-price.html", "", ld) + body + foot("") + script + "</body>\n</html>\n"
     return pg.replace("{NAV}", ie_nav("electricity-unit-price.html", ""))
 
+NIGHT = [  # supplier, plan, bands [(start, end, kind)], night, day, peak, EV rate, EV window
+    ("Electric Ireland", "Home Electric+ SST", [(0, 8, "n"), (17, 19, "p"), (23, 24, "n")], "20.13c", None, None),
+    ("Electric Ireland", "Home Electric+ Night Boost", [(0, 2, "n"), (2, 4, "b"), (4, 8, "n"), (23, 24, "n")], "18.54c", "10.88c", "2am to 4am"),
+    ("SSE Airtricity", "Top Discount Smart", [(0, 8, "n"), (17, 19, "p"), (23, 24, "n")], "20.56c", None, None),
+    ("SSE Airtricity", "Smart EV Max", [(0, 5, "b"), (23, 24, "b")], "–", "14.56c", "11pm to 5am"),
+    ("Bord Gáis Energy", "Smart EV Plus", [(0, 2, "n"), (2, 5, "b"), (5, 8, "n"), (17, 19, "p"), (23, 24, "n")], "26.40c", "13.66c", "2am to 5am"),
+    ("Energia", "EV Smart Drive", [(2, 6, "b")], "–", "12.25c", "2am to 6am"),
+    ("Yuno Energy", "EV Standard", [(2, 6, "b")], "–", "13.30c", "2am to 6am"),
+]
+
+def strip(bands):
+    words = {"n": "night rate", "p": "peak rate", "b": "cheapest window"}
+    label = ", ".join(f"{words[k]} {a:02d}:00 to {b:02d}:00" for a, b, k in bands)
+    return f'<div class="nr-strip" role="img" aria-label="{label}">' + "".join(
+        f'<i class="nr-{k}" style="left:{a / 24 * 100:.2f}%;width:{(b - a) / 24 * 100:.2f}%"></i>' for a, b, k in bands) + "</div>"
+
+def night_rate_page():
+    rows = "\n".join(f"""      <li><div class="nr-name"><b>{esc(s)}</b><span>{esc(pl)}</span></div>{strip(b)}<div class="nr-rate">{f'<b>{ev}</b><span>{win}</span>' if ev else f'<b>{n}</b><span>11pm to 8am</span>'}</div></li>"""
+                     for s, pl, b, n, ev, win in NIGHT)
+    ei = UNIT["electric-ireland"]
+    qa = [
+        ("What are Electric Ireland's night rate times?", "On an Electric Ireland smart plan, night rate runs from 11pm to 8am. Peak is 5pm to 7pm and day rate covers the rest. The Night Boost plan has an extra-cheap window from 2am to 4am and no separate peak price."),
+        ("Do night rate hours change in summer?", "Only on older day and night (NightSaver) meters and on day/night plans. They run 11pm to 8am in winter and midnight to 9am in summer. Smart plan night hours stay at 11pm to 8am."),
+        ("What time is peak rate?", "5pm to 7pm on smart plans with a peak rate. It's the most expensive time to use electricity."),
+        ("How much is Electric Ireland's night rate?", f"{ei['night']:.2f}c per kWh including VAT on Home Electric+ SST with the 5.5% discount, against {ei['day']:.2f}c by day and {ei['peak']:.2f}c at peak. Night Boost is 10.88c from 2am to 4am and 18.54c for the rest of the night."),
+        ("Is it worth having a night rate?", "Usually only if you can move a good share of your use after 11pm, such as charging a car, running a dishwasher or heating water. Day rates on these plans are often higher than a 24-hour offer, and some have a higher standing charge."),
+        ("Can I run appliances overnight?", "Use a timer so they finish when you're up. Fire services advise against leaving washing machines, dryers and dishwashers running while you sleep. Car charging and hot water timers suit the night better."),
+    ]
+    faq_html = "\n".join(f"      <h3>{esc(q)}</h3>\n      <p>{esc(x)}</p>" for q, x in qa)
+    ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": x}} for q, x in qa]}
+    body = f"""
+  <main id="main" class="page">
+    <h1 class="page-title">Electric Ireland night rate times, and other suppliers</h1>
+    <p class="lede">On an Electric Ireland smart plan, night rate is <b>11pm to 8am</b>, all year. Older day and night meters switch to midnight to 9am in summer.</p>
+
+    <div class="up-top nr-top">
+      <div class="card fvd-answer"><h2>Smart meter plan, right now</h2><p class="up-big" id="nr-smart">11pm to 8am</p><p id="nr-smart-next">Night rate hours, all year</p></div>
+      <div class="card"><h2>Older day and night meter, right now</h2><p class="up-big" id="nr-old">11pm to 8am</p><p id="nr-old-next">Midnight to 9am in summer</p></div>
+    </div>
+
+    <h2 class="sub">When electricity is cheap, by plan</h2>
+    <p class="nr-key"><span class="nr-b"></span> Cheapest window <span class="nr-n"></span> Night rate <span class="nr-d"></span> Day rate <span class="nr-p"></span> Peak</p>
+    <ul class="card nr-list">
+      <li class="nr-axis" aria-hidden="true"><div class="nr-name"></div><div class="nr-hours"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>12am</span></div><div class="nr-rate"></div></li>
+{rows}
+    </ul>
+    <p class="fine">Per kWh incl. VAT, new-customer discounts included, from rates comparison sites verified in October and November 2026. Plans with a 2am or 11pm window need a smart meter. Confirm with the supplier before you switch.</p>
+
+    <h2 class="sub">Which meter do you have?</h2>
+    <ul class="pros">
+      <li><b>Smart meter on a smart plan:</b> night is 11pm to 8am, winter and summer.</li>
+      <li><b>Day and night meter (NightSaver):</b> 11pm to 8am from late October to late March, and midnight to 9am from late March to late October. A smart meter on a day/night plan keeps these same hours.</li>
+      <li><b>24-hour meter or plan:</b> you pay one price at any time, so there's no night rate. <a href="electricity-unit-price.html">Check your unit price</a>.</li>
+    </ul>
+
+    <h2 class="sub">Is a night rate worth it for you?</h2>
+    <p>Charging a car overnight is where it pays most: <a href="ev.html">see what your car would cost on each plan</a>. For everything else, <a href="calculator.html">compare with your own usage</a>. On a dynamic plan the cheap hours change daily: <a href="./">see today's cheapest hours</a>.</p>
+
+    <section class="plan-faq" aria-labelledby="faq-h">
+      <h2 id="faq-h" class="sub">Common questions</h2>
+{faq_html}
+    </section>
+    <p class="fine">Sources: hours from <a href="https://www.electricireland.ie/smart-meter-plan" target="_blank" rel="noopener">Electric Ireland</a>, <a href="https://www.esbnetworks.ie/customer-support/customer-support-queries/meter-reading/smart-meters" target="_blank" rel="noopener">ESB Networks</a> and <a href="https://sseairtricity.com/ie/home/help-centre/understanding-your-bill/rates-and-charges/when-do-night-rates-apply" target="_blank" rel="noopener">SSE Airtricity</a>. Rates and EV windows from <a href="https://www.solarinfo.ie/ev-electricity-tariffs" target="_blank" rel="noopener">SolarInfo</a>. Not affiliated with any supplier.</p>
+  </main>
+  <script>
+    (function () {{
+      function show(id, name, left) {{
+        var h = Math.floor(left / 60), m = left % 60;
+        document.getElementById(id).textContent = name;
+        document.getElementById(id + "-next").textContent = "Changes in " + (h ? h + " hr " : "") + m + " min";
+      }}
+      function tick() {{
+        var now = new Date(), t = now.toLocaleTimeString("en-GB", {{ timeZone: "Europe/Dublin", hour: "2-digit", minute: "2-digit" }}).split(":");
+        var s = (+t[0]) * 60 + (+t[1]), next = [480, 1020, 1140, 1380].filter(function (x) {{ return x > s; }})[0];
+        show("nr-smart", s < 480 || s >= 1380 ? "Night rate" : s >= 1020 && s < 1140 ? "Peak rate" : "Day rate", next ? next - s : 1440 - s + 480);
+        var u = now.getUTCHours() * 60 + now.getUTCMinutes(), night = u < 480 || u >= 1380;
+        show("nr-old", night ? "Night rate" : "Day rate", night ? (u < 480 ? 480 - u : 1440 - u + 480) : 1380 - u);
+      }}
+      tick(); setInterval(tick, 20000);
+    }})();
+  </script>
+"""
+    pg = head("Electric Ireland night rate times: hours by plan and supplier | StarkGen",
+              "Electric Ireland night rate is 11pm to 8am on smart plans. Older meters change in summer. Check if night rate is on right now, and which plans go as low as 10.88c.",
+              "ie/night-rate-times.html", "", ld) + body + foot("") + "</body>\n</html>\n"
+    return pg.replace("{NAV}", ie_nav("electricity-unit-price.html", ""))
+
+def social_tags():
+    """Give every page a preview card for X, WhatsApp, Facebook and so on."""
+    for f in ROOT.rglob("*.html"):
+        s = f.read_text(); s = re.sub(r'  <meta (?:property="og:|name="twitter:)[^\n]*\n', "", s)
+        t = re.search(r"<title>(.*?)</title>", s); d = re.search(r'<meta name="description" content="([^"]*)"', s); c_ = re.search(r'<link rel="canonical" href="([^"]*)"', s)
+        if not (t and d and c_): continue
+        rel = f.relative_to(ROOT).as_posix()
+        img = "night" if "night-rate" in rel else "price" if "unit-price" in rel or rel.startswith("ie/plans") or "prepay" in rel else "home"
+        title = t[1].replace(" | StarkGen", "").replace('"', "&quot;")
+        tags = "".join(f'  <meta property="og:{k}" content="{v}">\n' for k, v in [("type", "website"), ("site_name", "StarkGen"), ("title", title), ("description", d[1]), ("url", c_[1]),
+                       ("image", f"https://starkgen.app/img/share-{img}.png"), ("image:width", "1200"), ("image:height", "630")]) + '  <meta name="twitter:card" content="summary_large_image">\n'
+        f.write_text(s.replace('  <meta name="theme-color"', tags + '  <meta name="theme-color"', 1))
+
 def update_nav(path, current, prefix=""):
     s = path.read_text()
     s = re.sub(r'(<nav class="nav" aria-label="Main">\n).*?(\n\s*</nav>)', lambda m: m.group(1) + ie_nav(current, prefix) + m.group(2), s, count=1, flags=re.S)
@@ -600,6 +703,7 @@ if __name__ == "__main__":
         (out / f"{p['id']}.html").write_text(plan_page(p))
     (IE / "fixed-vs-dynamic.html").write_text(fixed_vs_dynamic_page())
     (IE / "electricity-unit-price.html").write_text(unit_price_page())
+    (IE / "night-rate-times.html").write_text(night_rate_page())
     (IE / "what-is-prepaypower.html").write_text(prepaypower_page())
     for f, cur in [("index.html", "index.html"), ("calculator.html", "calculator.html"), ("news.html", "news.html"), ("about.html", "about.html"), ("ev.html", "ev.html")]:
         if (IE / f).exists():
@@ -607,6 +711,7 @@ if __name__ == "__main__":
     import sys; sys.path.insert(0, str(Path(__file__).resolve().parent))
     import build_uk
     uk_urls = build_uk.build()
-    sitemap(["", "ie/", "ie/calculator.html", "ie/electricity-unit-price.html", "ie/plans/", *[f"ie/plans/{p['id']}.html" for p in data["plans"]],
+    sitemap(["", "ie/", "ie/calculator.html", "ie/electricity-unit-price.html", "ie/night-rate-times.html", "ie/plans/", *[f"ie/plans/{p['id']}.html" for p in data["plans"]],
              "ie/ev.html", "ie/fixed-vs-dynamic.html", "ie/what-is-prepaypower.html", "ie/news.html", "ie/about.html", *uk_urls])
+    social_tags()
     print("built", len(data["plans"]) + 1, "supplier pages and sitemap.xml")
